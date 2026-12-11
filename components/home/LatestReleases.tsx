@@ -1,11 +1,15 @@
 import { CMSRelease } from "@/lib/types";
 import { ReleaseCard } from "@/components/cards/ReleaseCard";
+import { releaseBrowse } from "@/components/catalog/release-browse";
+import Link from "next/link";
 
 interface Props {
   releases: CMSRelease[];
 }
 
 export function LatestReleases({ releases }: Props) {
+  const selected = releaseBrowse(releases).results.slice(0, 6);
+  if (!selected.length) return null;
   return (
     <section
       id="releases"
@@ -23,37 +27,37 @@ export function LatestReleases({ releases }: Props) {
               Catalogue
             </p>
             <h2 className="text-4xl md:text-5xl font-black tracking-tight text-white leading-none">
-              Latest
+              Explore
               <br />
-              <span className="text-white/40">Releases</span>
+              <span className="text-white/40">the catalogue</span>
             </h2>
           </div>
-          <a
+          <Link
             href="/releases"
             className="hidden md:inline-flex items-center gap-3 text-[10px] tracking-[0.25em] uppercase text-white/40 hover:text-white border-b border-white/10 hover:border-white/40 pb-0.5 transition-all duration-300"
           >
             View All
             <span className="text-white/20">→</span>
-          </a>
+          </Link>
         </div>
 
         {/* Release grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {releases.map((release) => (
-            <a key={release.id} href={`/releases/${release.slug}`} className="block">
+          {selected.map((release) => (
+            <Link key={release.id} href={`/releases/${release.slug}`} className="block rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
               <ReleaseCard release={release} />
-            </a>
+            </Link>
           ))}
         </div>
 
         {/* Mobile view all */}
         <div className="mt-10 text-center md:hidden">
-          <a
+          <Link
             href="/releases"
             className="inline-flex items-center gap-3 text-[10px] tracking-[0.25em] uppercase text-white/40 hover:text-white border-b border-white/10 hover:border-white/40 pb-0.5 transition-all duration-300"
           >
             View All Releases
-          </a>
+          </Link>
         </div>
       </div>
     </section>
