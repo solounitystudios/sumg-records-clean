@@ -1,7 +1,11 @@
+import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { ReleaseCard } from "@/components/cards/ReleaseCard";
 import { getPublishedReleases } from "@/lib/cms";
+import Link from "next/link";
+import { ReleaseFilters } from "@/components/catalog/ReleaseFilters";
+import { releaseBrowse, type ReleaseSearch } from "@/components/catalog/release-browse";
 
 export const metadata = {
   title: "Releases",
@@ -14,8 +18,8 @@ export const metadata = {
   },
 };
 
-export default async function ReleasesPage() {
-  const releases = await getPublishedReleases();
+export default async function ReleasesPage({ searchParams }: { searchParams: Promise<ReleaseSearch> }) {
+  const browse = releaseBrowse(await getPublishedReleases(), await searchParams);
   return (
     <>
       <Navbar />
@@ -44,15 +48,19 @@ export default async function ReleasesPage() {
           </div>
         </section>
 
-        <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
-          {releases.length === 0 && (
-            <p className="text-white/20 italic text-sm">No releases yet.</p>
-          )}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {releases.map((release) => (
-              <a key={release.id} href={`/releases/${release.slug}`} className="block">
+        {!browse.filtered && <BobReleaseSpotlight />}
+
+        <section className="mx-auto max-w-7xl px-6 py-12 lg:px-10" aria-labelledby="browse-releases">
+          <h2 id="browse-releases" className="mb-5 text-2xl font-bold">Browse the catalogue</h2>
+          <ReleaseFilters browse={browse} />
+          {browse.filtered && browse.spotlightMatches && <BobReleaseSpotlight />}
+          <p className="mb-4 text-sm text-white/75">{browse.results.length} {browse.results.length === 1 ? "catalogue release" : "catalogue releases"}{browse.filtered && browse.spotlightMatches ? " and 1 featured release" : ""} shown</p>
+          {browse.results.length === 0 && !(browse.filtered && browse.spotlightMatches) && <p className="text-white/75">No catalogue releases match. Try a different search or clear the filters.</p>}
+          <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:grid-cols-4">
+            {browse.results.map((release) => (
+              <Link key={release.id} href={`/releases/${release.slug}`} className="block rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
                 <ReleaseCard release={release} />
-              </a>
+              </Link>
             ))}
           </div>
         </section>

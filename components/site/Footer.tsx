@@ -8,13 +8,7 @@ const footerLinks = {
     { label: "Producers", href: "/producers" },
     { label: "Shop", href: "/shop" },
   ],
-  Worlds: [
-    { label: "Woronoff", href: "/brands/woronoff" },
-    { label: "Unity Standard", href: "/brands/unity-standard" },
-    { label: "Moon Spell", href: "/brands/moon-spell" },
-    { label: "Concrete Borough", href: "/brands/concrete-borough" },
-    { label: "Salt Current", href: "/brands/salt-current" },
-  ],
+  Worlds: [{ label: "Brand Worlds", href: "/brands" }],
   Company: [
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
@@ -58,17 +52,6 @@ export function Footer() {
               A premium independent label building artists, sound, and culture
               from the ground up.
             </p>
-            {/* Social placeholder */}
-            <div className="flex gap-4">
-              {["IG", "SC", "SP"].map((s) => (
-                <span
-                  key={s}
-                  className="text-[9px] tracking-[0.2em] text-white/15 hover:text-white/50 transition-colors duration-300 cursor-pointer uppercase"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
           </div>
 
           {/* Link columns */}
