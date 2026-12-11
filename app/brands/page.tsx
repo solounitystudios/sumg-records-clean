@@ -6,16 +6,16 @@ import { getAllBrands } from "@/lib/cms";
 export const metadata = {
   title: "Brand Worlds",
   description:
-    "Discover the five brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
+    "Discover the active brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
   openGraph: {
     title: "Brand Worlds — SUMG Records",
     description:
-      "Discover the five brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
+      "Discover the active brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
   },
 };
 
 export default async function BrandsPage() {
-  const brands = await getAllBrands();
+  const brands = (await getAllBrands()).filter((brand) => brand.isActive);
   return (
     <>
       <Navbar />
@@ -28,7 +28,7 @@ export default async function BrandsPage() {
         </section>
         <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
           {brands.length === 0 && (
-            <p className="text-white/20 italic text-sm">No brands yet.</p>
+            <p className="text-white/70 text-sm">No brand pages are open right now.</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/5">
             {brands.map((brand) => (

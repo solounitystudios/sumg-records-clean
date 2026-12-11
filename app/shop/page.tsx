@@ -117,13 +117,13 @@ export default async function ShopPage({ searchParams }: Props) {
         <section className="py-16 border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
             <p className="text-[10px] tracking-[0.3em] uppercase text-white/20 mb-6">
-              Explore Brand Worlds
+              Browse merch by brand
             </p>
             <div className="flex flex-wrap gap-4">
               {brands.map((b) => (
                 <Link
                   key={b}
-                  href={`/brands/${b}`}
+                  href={`/shop?brand=${encodeURIComponent(b)}`}
                   className="border border-white/10 px-5 py-2 text-[10px] tracking-[0.2em] uppercase text-white/35 hover:border-white/30 hover:text-white transition-colors"
                 >
                   {b} →

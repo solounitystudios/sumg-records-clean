@@ -6,7 +6,7 @@ import { useCart } from "@/lib/shopify/cartContext"
 import type { ShopifyProduct } from "@/lib/shopify/types"
 
 interface Props {
-  product: ShopifyProduct
+  product: ShopifyProduct & { usingFallback?: boolean }
   featured?: boolean
 }
 
@@ -16,10 +16,11 @@ export function ProductCard({ product, featured = false }: Props) {
 
   const soldOut   = product.inventory === 0
   const lowStock  = product.inventory > 0 && product.inventory < 5
-  const canQuickBuy = !!product.variantId && !soldOut
+  const checkoutUnavailable = product.usingFallback === true || !process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN
+  const canQuickBuy = !checkoutUnavailable && !!product.variantId && !soldOut
 
   const handleAddToCart = async () => {
-    if (!product.variantId || soldOut) return
+    if (!product.variantId || soldOut || checkoutUnavailable) return
     setAdding(true)
     await addItem(product.variantId, 1)
     setAdding(false)
@@ -99,7 +100,9 @@ export function ProductCard({ product, featured = false }: Props) {
           )}
         </div>
 
-        {canQuickBuy ? (
+        {checkoutUnavailable ? (
+          <span className="text-[10px] text-white/70">Purchasing unavailable</span>
+        ) : canQuickBuy ? (
           <button
             onClick={handleAddToCart}
             disabled={busy}

@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
                       <>
                         <span className="text-white/10">·</span>
                         <Link
-                          href={`/brands/${product.brandSlug}`}
+                          href={`/shop?brand=${encodeURIComponent(product.brandSlug)}`}
                           className="text-[9px] tracking-[0.35em] uppercase text-white/25 hover:text-white/50 transition"
                         >
                           {product.vendor}
@@ -184,7 +184,9 @@ export default async function ProductPage({ params }: Props) {
 
                 {/* Add to cart */}
                 <div className="border-t border-white/5 pt-8">
-                  {product.variants.length > 0 ? (
+                  {product.usingFallback ? (
+                    <p role="status" className="text-sm text-white/70">Online purchasing is unavailable right now. This product is shown for reference.</p>
+                  ) : product.variants.length > 0 ? (
                     <AddToCartButton
                       variants={product.variants}
                       soldOut={soldOut}
@@ -207,7 +209,7 @@ export default async function ProductPage({ params }: Props) {
                   <div className="border-t border-white/5 pt-6">
                     <p className="text-[10px] tracking-[0.2em] uppercase text-white/20 mb-2">Brand</p>
                     <Link
-                      href={`/brands/${product.brandSlug}`}
+                      href={`/shop?brand=${encodeURIComponent(product.brandSlug)}`}
                       className="text-sm text-white/50 hover:text-white transition"
                     >
                       {product.vendor} →
