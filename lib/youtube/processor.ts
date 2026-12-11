@@ -131,6 +131,7 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       title,
       description: job.description ?? "",
       tags:        job.tags ?? [],
+      privacy:     "private",
     })
 
     const { error: markUploadedErr } = await supabase.from("yt_upload_jobs").update({
@@ -149,7 +150,7 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
     }).eq("yt_job_id", jobId)
     if (inboxErr) console.error("[processor] inbox status update:", inboxErr.message, inboxErr.details)
 
-    await addLog(jobId, chanId, "info", `Uploaded: ${result.videoUrl}`, { videoId: result.videoId })
+    await addLog(jobId, chanId, "info", `Private upload confirmed: ${result.videoUrl}`, { videoId: result.videoId })
     return { jobId, title, status: "uploaded", videoId: result.videoId, videoUrl: result.videoUrl, simulated: false }
 
   } catch (err) {
