@@ -54,7 +54,7 @@ export default async function ReleasesPage({ searchParams }: { searchParams: Pro
           <h2 id="browse-releases" className="mb-5 text-2xl font-bold">Browse the catalogue</h2>
           <ReleaseFilters browse={browse} />
           {browse.filtered && browse.spotlightMatches && <BobReleaseSpotlight />}
-          <p className="mb-4 text-sm text-white/75">{browse.results.length} {browse.results.length === 1 ? "catalogue release" : "catalogue releases"} shown</p>
+          <p className="mb-4 text-sm text-white/75">{browse.results.length} {browse.results.length === 1 ? "catalogue release" : "catalogue releases"}{browse.filtered && browse.spotlightMatches ? " and 1 featured release" : ""} shown</p>
           {browse.results.length === 0 && !(browse.filtered && browse.spotlightMatches) && <p className="text-white/75">No catalogue releases match. Try a different search or clear the filters.</p>}
           <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:grid-cols-4">
             {browse.results.map((release) => (
