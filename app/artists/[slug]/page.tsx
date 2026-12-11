@@ -260,9 +260,7 @@ export default async function ArtistPage({ params }: Props) {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {otherArtists.map((a) => (
-                  <Link key={a.id} href={`/artists/${a.slug}`}>
-                    <ArtistCard artist={a} size="small" />
-                  </Link>
+                  <ArtistCard key={a.id} artist={a} size="small" />
                 ))}
               </div>
             </div>
