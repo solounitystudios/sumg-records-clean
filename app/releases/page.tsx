@@ -1,3 +1,4 @@
+import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { ReleaseCard } from "@/components/cards/ReleaseCard";
@@ -43,6 +44,8 @@ export default async function ReleasesPage() {
             </div>
           </div>
         </section>
+
+        <BobReleaseSpotlight />
 
         <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
           {releases.length === 0 && (

@@ -1,3 +1,4 @@
+import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -117,6 +118,8 @@ export default async function ArtistPage({ params }: Props) {
             )}
           </div>
         </section>
+
+        {artist.slug === "turkz" && <BobReleaseSpotlight />}
 
         {artist.longBio && (
           <section className="py-20 border-b border-white/5">
