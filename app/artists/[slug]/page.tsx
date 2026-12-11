@@ -1,3 +1,4 @@
+import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -117,6 +118,8 @@ export default async function ArtistPage({ params }: Props) {
             )}
           </div>
         </section>
+
+        {artist.slug === "turkz" && <BobReleaseSpotlight />}
 
         {artist.longBio && (
           <section className="py-20 border-b border-white/5">
@@ -257,9 +260,7 @@ export default async function ArtistPage({ params }: Props) {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {otherArtists.map((a) => (
-                  <Link key={a.id} href={`/artists/${a.slug}`}>
-                    <ArtistCard artist={a} size="small" />
-                  </Link>
+                  <ArtistCard key={a.id} artist={a} size="small" />
                 ))}
               </div>
             </div>

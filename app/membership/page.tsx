@@ -7,27 +7,35 @@ export const metadata = { title: "Membership — SUMG Records" };
 // To activate the Inner Circle checkout, set NEXT_PUBLIC_INNER_CIRCLE_CHECKOUT_URL
 // to any payment link: Stripe Payment Link, Gumroad, LemonSqueezy, etc.
 // No code changes required — just paste the URL from your payment provider dashboard.
-const INNER_CIRCLE_URL =
-  process.env.NEXT_PUBLIC_INNER_CIRCLE_CHECKOUT_URL ??
-  "mailto:membership@sumgrecords.com?subject=Inner+Circle+Membership"
+function getCheckoutUrl(raw?: string) {
+  try {
+    const url = new URL(raw ?? "");
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+const INNER_CIRCLE_CHECKOUT = getCheckoutUrl(process.env.NEXT_PUBLIC_INNER_CIRCLE_CHECKOUT_URL);
+const INNER_CIRCLE_INQUIRY = "mailto:membership@sumgrecords.com?subject=Inner+Circle+Membership";
 
 const TIERS = [
   {
     id: "inner-circle",
     name: "Inner Circle",
-    price: "$9 / month",
+    price: INNER_CIRCLE_CHECKOUT ? "$9 / month" : "Coming soon",
     description:
-      "Early access to drops, exclusive behind-the-scenes content, stems & instrumentals, member-only editorial releases, and direct artist updates before anyone else.",
+      "A planned membership for early drops, artist updates, and behind-the-scenes content.",
     perks: [
-      "Early drop access — 72h before public",
+      "Early drop access",
       "Exclusive stems & instrumentals",
       "Behind-the-scenes content",
       "Member-only editorial releases",
       "Priority merch access",
       "Direct artist dispatch emails",
     ],
-    cta: "Join the Inner Circle →",
-    ctaHref: INNER_CIRCLE_URL,
+    cta: INNER_CIRCLE_CHECKOUT ? "View membership checkout →" : "Ask about membership →",
+    ctaHref: INNER_CIRCLE_CHECKOUT ?? INNER_CIRCLE_INQUIRY,
     highlight: true,
   },
   {
@@ -81,7 +89,7 @@ export default function MembershipPage() {
                 >
                   {tier.highlight && (
                     <span className="self-start text-[9px] tracking-[0.3em] uppercase border border-white/20 text-white/50 px-3 py-1">
-                      Recommended
+                      {INNER_CIRCLE_CHECKOUT ? "Inner Circle" : "Not open for online enrollment"}
                     </span>
                   )}
 
@@ -142,19 +150,23 @@ export default function MembershipPage() {
               {[
                 {
                   q: "How do I join the Inner Circle?",
-                  a: "Click the Join button above. You'll be taken to our secure checkout for $9/month. Access is instant — you'll receive a welcome email within minutes.",
+                  a: INNER_CIRCLE_CHECKOUT
+                    ? "Use the membership checkout link above and review the terms before paying."
+                    : "Online enrollment is not open. The membership button opens an email inquiry; it does not take a payment.",
                 },
                 {
                   q: "What payment methods are accepted?",
-                  a: "Inner Circle memberships will be processed via Stripe. All major credit cards accepted.",
+                  a: INNER_CIRCLE_CHECKOUT
+                    ? "Available payment methods are shown at checkout."
+                    : "No payment is collected through the inquiry link.",
                 },
                 {
                   q: "Can I cancel anytime?",
-                  a: "Yes. Month-to-month. Cancel with one click from your member portal.",
+                  a: "Ask for current subscription and cancellation terms before joining.",
                 },
                 {
                   q: "Is this different from just following on social?",
-                  a: "Yes. The Inner Circle gets content and access that never appears on social. It is a separate layer of the SUMG ecosystem.",
+                  a: "The Inner Circle is intended for member updates and early access. The free Label List is for release and label announcements.",
                 },
               ].map(({ q, a }) => (
                 <div key={q}>

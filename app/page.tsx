@@ -1,3 +1,4 @@
+import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -147,6 +148,8 @@ export default async function Home() {
       </section>
 
       {/* ─── Sections ─── */}
+      <BobReleaseSpotlight />
+
       <FeaturedArtists artists={artists} />
       <ProducerNetwork producers={producers} />
       <BrandWorlds brands={brands} />
