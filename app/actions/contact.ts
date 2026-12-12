@@ -30,8 +30,7 @@ export async function submitContact(
 
   const sb = getSupabaseClient();
   if (!sb) {
-    // Supabase not configured — silently succeed in dev
-    return { success: true };
+    return { success: false, error: "The form is unavailable. Email contact@sumgrecords.com instead." };
   }
 
   const { error } = await sb
@@ -39,10 +38,10 @@ export async function submitContact(
     .insert({ name, email, subject, message });
 
   if (error) {
-    console.error("[contact]", error.message);
+    console.error("[contact] storage unavailable", { code: error.code });
     return {
       success: false,
-      error: "Something went wrong. Please try again.",
+      error: "Your message wasn’t saved. Email contact@sumgrecords.com instead.",
     };
   }
 
