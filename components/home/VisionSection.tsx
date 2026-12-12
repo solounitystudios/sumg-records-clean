@@ -21,7 +21,7 @@ const pillars = [
     number: "04",
     title: "Cultural Ownership",
     description:
-      "We are independent by design. Artists own their voice, their masters, and their narrative. No compromises.",
+      "Independent by design. We put artists’ creative voices first and document credits and rights release by release.",
   },
 ];
 
