@@ -27,7 +27,7 @@ export default async function ReleasesPage({ searchParams }: { searchParams: Pro
       <Navbar />
       <main>
         {/* Page hero */}
-        <section className="relative pt-36 pb-20 border-b border-white/5 overflow-hidden">
+        <section className="sumg-editorial-header relative pt-36 pb-20 border-b border-white/5 overflow-hidden">
           <div className="absolute inset-0 flex items-center justify-end pr-10 select-none pointer-events-none overflow-hidden">
             <span className="text-[18vw] font-black text-white/[0.018] tracking-tighter leading-none">
               CATALOGUE
@@ -44,7 +44,7 @@ export default async function ReleasesPage({ searchParams }: { searchParams: Pro
                 </h1>
               </div>
               <p className="hidden md:block text-xs text-white/25 max-w-[200px] text-right leading-relaxed">
-                Every release is built with intention.
+                Find an album or single by artist, title, or format.
               </p>
             </div>
           </div>
@@ -52,7 +52,7 @@ export default async function ReleasesPage({ searchParams }: { searchParams: Pro
 
         {!browse.filtered && <BobReleaseSpotlight />}
 
-        <section className="mx-auto max-w-7xl px-6 py-12 lg:px-10" aria-labelledby="browse-releases">
+        <section className="sumg-catalogue mx-auto max-w-7xl px-6 py-12 lg:px-10" aria-labelledby="browse-releases">
           <h2 id="browse-releases" className="mb-5 text-2xl font-bold">Browse the catalogue</h2>
           <ReleaseFilters browse={browse} />
           {browse.filtered && browse.spotlightMatches && !browse.results.some(r=>r.slug==="bob-beauty-over-brains") && <BobReleaseSpotlight />}

@@ -37,105 +37,19 @@ export default async function Home() {
     <>
       <Navbar />
 
-      {/* ─── Hero ─── */}
-      <section className="relative min-h-screen flex flex-col justify-end overflow-hidden bg-black">
-        {/* Deep gradient background */}
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 60%), linear-gradient(180deg, #0a0a0a 0%, #000000 100%)",
-          }}
-        />
-
-        {/* Subtle horizontal line grid */}
-        <div
-          className="absolute inset-0 z-0 opacity-[0.015]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,1) 79px, rgba(255,255,255,1) 80px)",
-          }}
-        />
-
-        {/* Large background wordmark */}
-        <div className="absolute inset-0 flex items-center justify-center z-0 select-none pointer-events-none overflow-hidden">
-          <span
-            className="font-black text-white leading-none tracking-tighter"
-            style={{
-              fontSize: "clamp(8rem, 28vw, 28rem)",
-              opacity: 0.025,
-              letterSpacing: "-0.04em",
-            }}
-          >
-            SUMG
-          </span>
+      <main>
+        <BobReleaseSpotlight hero />
+        <div className="sumg-index mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-6 py-5 lg:px-10" aria-label="Explore SUMG Records">
+          <span>THE LABEL</span>
+          <a href="#catalogue">01 / Catalogue</a><a href="#artists">02 / Roster</a>
+          <a href="/producers">03 / Credits</a><a href="#brands">04 / Brand concepts</a>
         </div>
-
-        {/* Top decorative lines */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-        {/* Hero content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pb-28 pt-40">
-          <div className="max-w-3xl">
-            {/* Label tag */}
-            <div className="flex items-center gap-3 mb-8 animate-fade-in">
-              <div className="w-8 h-px bg-white/30" />
-              <p className="text-[10px] tracking-[0.4em] uppercase text-white/40">
-                Premium Independent Label
-              </p>
-            </div>
-
-            {/* Headline */}
-            <h1
-              className="font-black text-white leading-[0.92] tracking-tighter mb-8"
-              style={{ fontSize: "clamp(3.5rem, 9vw, 8rem)" }}
-            >
-              <span className="block animate-fade-in-up delay-100">Sound.</span>
-              <span className="block text-white/35 animate-fade-in-up delay-200">Vision.</span>
-              <span className="block animate-fade-in-up delay-300">Culture.</span>
-            </h1>
-
-            {/* Sub-copy */}
-            <p className="text-sm md:text-base text-white/35 max-w-lg leading-relaxed mb-12 animate-fade-in-up delay-400">
-              Explore the SUMG Records roster, released music, and the people behind the records.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4 animate-fade-in-up delay-500">
-              <a
-                href="/artists"
-                className="inline-flex items-center gap-3 bg-white text-black text-[11px] tracking-[0.25em] uppercase px-8 py-4 font-semibold hover:bg-white/90 transition-colors duration-300"
-              >
-                Meet the Artists
-              </a>
-              <a
-                href="/releases"
-                className="inline-flex items-center gap-3 border border-white/15 text-white text-[11px] tracking-[0.25em] uppercase px-8 py-4 hover:border-white/35 hover:bg-white/[0.03] transition-all duration-300"
-              >
-                Latest Releases
-              </a>
-            </div>
-          </div>
-
-          {/* Scroll cue */}
-          <div className="mt-16 hidden md:flex items-center gap-3 animate-fade-in delay-700">
-            <div className="w-px h-8 bg-white/15 animate-pulse-slow" />
-            <p className="text-[9px] tracking-[0.3em] uppercase text-white/20">Scroll</p>
-          </div>
-        </div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
-      </section>
-
-      {/* ─── Sections ─── */}
-      <BobReleaseSpotlight />
-
-      <FeaturedArtists artists={artists} />
-      <ProducerNetwork producers={producers} />
-      <BrandWorlds brands={brands} />
-      <LatestReleases releases={releases} />
-      <VisionSection />
+        <div id="catalogue" className="sumg-jump"><LatestReleases releases={releases} /></div>
+        <FeaturedArtists artists={artists} />
+        <ProducerNetwork producers={producers} />
+        <BrandWorlds brands={brands} />
+        <VisionSection />
+      </main>
       <Footer />
     </>
   );

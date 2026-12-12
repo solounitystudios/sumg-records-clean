@@ -24,7 +24,7 @@ export default async function ArtistsPage() {
   return (
     <>
       <Navbar />
-      <main>
+      <main className="sumg-roster">
         <section className="pt-32 pb-16 border-b border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
             <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">

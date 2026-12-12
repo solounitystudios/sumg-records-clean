@@ -110,3 +110,28 @@ html {
   .delay-700 { animation-delay: 700ms; }
   .delay-800 { animation-delay: 800ms; }
 }
+
+/* Release-led editorial layer: warm paper, soft light, and existing cover art. */
+.sumg-release-hero,.sumg-release-inset{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid #443327;background:radial-gradient(ellipse at 12% 8%,#493023 0%,transparent 62%),radial-gradient(ellipse at 95% 100%,#221807 0%,transparent 66%),#100c0b}
+.sumg-release-hero{padding-top:clamp(4.5rem,10vw,8rem)}
+.sumg-release-hero::after,.sumg-editorial-header::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.35;background:repeating-radial-gradient(ellipse at 13% 45%,transparent 0 25px,#eeba7a24 26px 27px,transparent 29px 47px);mask-image:linear-gradient(100deg,black,transparent 72%)}
+.sumg-editorial-header{isolation:isolate;background:linear-gradient(110deg,#241912,#0c0a09 65%)}
+.sumg-cover{max-width:27.5rem;border:1px solid #f0c69655;box-shadow:0 20px 58px #0008;transition:transform .24s ease}
+.sumg-release-inset .sumg-cover{max-width:18rem}
+.sumg-display{color:#fff4e5;font-size:clamp(3rem,9vw,7rem);font-weight:900;letter-spacing:-.085em;line-height:.9;text-wrap:balance;overflow-wrap:anywhere}
+.sumg-display span{display:block;color:#ebc294;font-size:.48em;line-height:1.05;letter-spacing:-.04em;margin-top:.4em}
+.sumg-release-inset .sumg-display{font-size:clamp(2.5rem,7vw,5.4rem)}
+.sumg-label-name,.sumg-index{font:700 .75rem/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.105em;text-transform:uppercase;color:#f2ceaa}
+.sumg-label-name{margin-bottom:1.2rem}
+.sumg-index{background:#211810}
+.sumg-index span{color:#d5a67c}
+.sumg-index a{min-height:44px;display:inline-flex;align-items:center;text-underline-offset:.3em}
+.sumg-index a:hover,.sumg-index a:focus-visible{text-decoration:underline;color:#fff}
+.sumg-jump,#artists,#brands{scroll-margin-top:6rem}
+.sumg-release-links a{border-color:#cca176;color:#ffe1c2}
+.sumg-release-links a[href^="/"]{background:#f6d8b4;color:#1f140f}
+.sumg-release-links a:hover{background:#fff1db;color:#1f140f}
+.sumg-catalogue h2,.sumg-roster h1{color:#ffedda;text-wrap:balance}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.sumg-release-hero:hover .sumg-cover{transform:rotate(-1deg) translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.sumg-cover{transition:none}}
+@media(max-width:767px){.sumg-release-hero .sumg-cover{max-width:min(68vw,19rem)}.sumg-release-hero .sumg-display{font-size:clamp(3rem,14vw,5rem)}}
