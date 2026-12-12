@@ -20,7 +20,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   // Featured drops: tagged "featured" first, then newest, capped at 4
   const featured = allProducts
-    .filter((p) => p.inventory > 0)
+    .filter((p) => !p.usingFallback && p.inventory > 0)
     .sort((a, b) => {
       const aFeat = a.tags?.includes("featured") ? 1 : 0;
       const bFeat = b.tags?.includes("featured") ? 1 : 0;
@@ -102,7 +102,7 @@ export default async function ShopPage({ searchParams }: Props) {
         <section className="py-20">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
             {products.length === 0 ? (
-              <p className="text-sm text-white/30">No products available.</p>
+              <p className="text-sm text-white/30">No catalogue entries for this brand.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-px bg-white/[0.04]">
                 {products.map((p) => (

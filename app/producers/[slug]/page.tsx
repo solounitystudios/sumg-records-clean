@@ -15,11 +15,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const producer = await getProducerBySlug(slug);
   if (!producer) return { title: "Producer Not Found" };
-  const bioDesc = producer.bio
-    ? producer.bio.length > 160
-      ? `${producer.bio.slice(0, 160)}…`
-      : producer.bio
-    : `${producer.name} — producer at SUMG Records. Specialty: ${producer.specialty}.`;
+  const bioDesc = bobSummaryForContributor(slug) ?? `${producer.name} — SUMG Records catalog profile.`;
   return {
     title: producer.name,
     description: bioDesc,
@@ -58,32 +54,17 @@ export default async function ProducerPage({ params }: Props) {
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pb-24 pt-44">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/30 mb-3">{producer.specialty}</p>
+            <p className="text-[10px] tracking-[0.35em] uppercase text-white/30 mb-3">Production catalog</p>
             <h1 className="text-6xl md:text-8xl font-black tracking-tight text-white leading-none mb-6">{producer.name}</h1>
             {bobSummaryForContributor(slug)&&<p className="max-w-sm text-sm text-white/70">{bobSummaryForContributor(slug)}</p>}
           </div>
         </section>
 
-        {producer.bio && (
-          <section className="py-20 border-b border-white/5">
-            <div className="max-w-7xl mx-auto px-6 lg:px-10">
-              <div className="max-w-2xl">
-                <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-6">Profile</p>
-                <p className="text-base text-white/50 leading-loose">{producer.bio}</p>
-              </div>
-            </div>
+        {!bobSummaryForContributor(slug) && (
+          <section className="mx-auto max-w-7xl px-6 py-12">
+            <p className="text-sm text-white/65">No track credits are published on this profile yet.</p>
           </section>
         )}
-
-        <section className="py-20 border-b border-white/5">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-6">Signature Sound</p>
-            <blockquote className="border-l-2 border-white/10 pl-6">
-              <p className="text-xl md:text-2xl text-white/55 italic leading-relaxed max-w-xl">&ldquo;{producer.signature}&rdquo;</p>
-            </blockquote>
-          </div>
-        </section>
-
         {/* CTA */}
         <section className="py-16">
           <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">

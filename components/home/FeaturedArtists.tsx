@@ -35,7 +35,7 @@ export function FeaturedArtists({ artists }: Props) {
           </div>
           <div className="flex flex-col md:items-end gap-3">
             <p className="text-xs text-white/25 max-w-[240px] md:text-right leading-relaxed">
-              Seven voices. One label. An ecosystem built on sound and vision.
+              Meet the SUMG roster and explore the releases listed for each artist.
             </p>
             <Link
               href="/artists"

@@ -14,6 +14,7 @@ export function ProductCard({ product, featured = false }: Props) {
   const { addItem, isLoading } = useCart()
   const [adding, setAdding] = useState(false)
 
+  const isPreview = product.usingFallback === true
   const soldOut   = product.inventory === 0
   const lowStock  = product.inventory > 0 && product.inventory < 5
   const checkoutUnavailable = product.usingFallback === true || !process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN
@@ -46,12 +47,12 @@ export function ProductCard({ product, featured = false }: Props) {
         )}
 
         {/* Inventory badge */}
-        {soldOut && (
+        {!isPreview && soldOut && (
           <span className="absolute top-3 left-3 text-[8px] tracking-[0.25em] uppercase bg-black/80 text-white/40 px-2 py-1">
             Sold Out
           </span>
         )}
-        {lowStock && (
+        {!isPreview && lowStock && (
           <span className="absolute top-3 left-3 text-[8px] tracking-[0.25em] uppercase bg-yellow-500/10 text-yellow-400/80 px-2 py-1">
             Only {product.inventory} left
           </span>
@@ -82,7 +83,7 @@ export function ProductCard({ product, featured = false }: Props) {
         >
           {product.title}
         </Link>
-        {product.description && (
+        {!isPreview && product.description && (
           <p className="text-xs text-white/30 leading-relaxed line-clamp-2">
             {product.description}
           </p>
@@ -91,17 +92,17 @@ export function ProductCard({ product, featured = false }: Props) {
 
       {/* Price + CTA */}
       <div className={`flex items-center justify-between border-t border-white/5 pt-4 ${featured ? "px-4 pb-4" : ""}`}>
-        <div>
+        {!isPreview && <div>
           <p className={`font-black text-white ${featured ? "text-lg" : "text-base"}`}>
             ${product.price.toFixed(2)}
           </p>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
             <p className="text-[10px] text-white/25 line-through">${product.compareAtPrice.toFixed(2)}</p>
           )}
-        </div>
+        </div>}
 
         {checkoutUnavailable ? (
-          <span className="text-[10px] text-white/70">Purchasing unavailable</span>
+          <span className="text-[10px] text-white/70">{isPreview ? "Concept preview · Not for sale" : "Purchasing unavailable"}</span>
         ) : canQuickBuy ? (
           <button
             onClick={handleAddToCart}

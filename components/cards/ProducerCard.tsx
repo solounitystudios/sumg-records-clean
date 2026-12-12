@@ -20,17 +20,9 @@ export function ProducerCard({ producer, index }: ProducerCardProps) {
           <h3 className="text-lg font-semibold tracking-tight text-white group-hover:text-white transition-colors duration-300">
             {producer.name}
           </h3>
-          <span className="text-[10px] tracking-[0.2em] uppercase text-white/25 whitespace-nowrap shrink-0">
-            {producer.specialty}
-          </span>
         </div>
-
-        <p className="text-xs text-white/35 leading-relaxed group-hover:text-white/50 transition-colors duration-300">
-          {producer.signature}
-        </p>
-
         <p className="text-[10px] tracking-[0.15em] uppercase text-white/20 mt-3">
-          {bobSummaryForContributor(producer.slug) ? `Credits: ${bobSummaryForContributor(producer.slug)}` : null}
+          {bobSummaryForContributor(producer.slug) ? `Credits: ${bobSummaryForContributor(producer.slug)}` : "No track credits published yet."}
         </p>
       </div>
 

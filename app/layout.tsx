@@ -7,10 +7,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
     template: "%s — SUMG Records",
-    default: "SUMG Records — Modern Music Label & Creator Platform",
+    default: "SUMG Records — Independent Music Label",
   },
   description:
-    "SUMG Records is a modern music label, creator platform, artist ecosystem, and commerce brand built for the future of entertainment.",
+    "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
   openGraph: {
     siteName: "SUMG Records",
     type: "website",

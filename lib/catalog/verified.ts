@@ -3,8 +3,11 @@ import type {CMSArtist,CMSRelease,CMSSong} from '../types';
 
 export const SITE_ORIGIN = 'https://www.sumgrecords.com';
 export const roster = [
- ['turkz','Turkz'],['zyson','Zyson'],['sorin','Sorin'],['lysandra-noir','Lysandra Noir'],['marrick','Marrick'],['yosin','Yosin'],['jayno','Jayno'],
+ ['turkz','Turkz'],['zyson','Zyson'],['sorin','Sorin'],['lysandra-noir','Lysandra Noir'],['marrick','Marrick'],
 ] as const;
+// Preserve the private persona records. Public listing requires a verified release.
+export const archivedPersonaSlugs = ['yosin','jayno'] as const;
+export const isArchivedPersona = (slug:string) => archivedPersonaSlugs.some(s=>s===slug);
 export const canonicalArtist = (slug:string) => slug === 'mar-rick' ? 'marrick' : slug;
 const artistApple:Record<string,string> = {
  turkz:'https://music.apple.com/us/artist/turkz/1893067447',

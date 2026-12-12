@@ -17,22 +17,18 @@ function getCheckoutUrl(raw?: string) {
 }
 
 const INNER_CIRCLE_CHECKOUT = getCheckoutUrl(process.env.NEXT_PUBLIC_INNER_CIRCLE_CHECKOUT_URL);
-const INNER_CIRCLE_INQUIRY = "mailto:membership@sumgrecords.com?subject=Inner+Circle+Membership";
+const INNER_CIRCLE_INQUIRY = "/contact?subject=Inner%20Circle%20Membership";
 
 const TIERS = [
   {
     id: "inner-circle",
     name: "Inner Circle",
-    price: INNER_CIRCLE_CHECKOUT ? "$9 / month" : "Coming soon",
+    price: INNER_CIRCLE_CHECKOUT ? "See checkout" : "Coming soon",
     description:
       "A planned membership for early drops, artist updates, and behind-the-scenes content.",
     perks: [
-      "Early drop access",
-      "Exclusive stems & instrumentals",
-      "Behind-the-scenes content",
-      "Member-only editorial releases",
-      "Priority merch access",
-      "Direct artist dispatch emails",
+      "Proposed: release updates and behind-the-scenes features.",
+      "Availability and benefits are not yet confirmed.",
     ],
     cta: INNER_CIRCLE_CHECKOUT ? "View membership checkout →" : "Ask about membership →",
     ctaHref: INNER_CIRCLE_CHECKOUT ?? INNER_CIRCLE_INQUIRY,
@@ -152,7 +148,7 @@ export default function MembershipPage() {
                   q: "How do I join the Inner Circle?",
                   a: INNER_CIRCLE_CHECKOUT
                     ? "Use the membership checkout link above and review the terms before paying."
-                    : "Online enrollment is not open. The membership button opens an email inquiry; it does not take a payment.",
+                    : "Online enrollment is not open. The membership button opens the contact page; it does not take a payment.",
                 },
                 {
                   q: "What payment methods are accepted?",

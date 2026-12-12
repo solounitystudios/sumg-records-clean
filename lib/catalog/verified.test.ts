@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bobSongs,canonicalArtist,canonicalizeRelease,editorialArtistRows,mergedReleases,publicVerifiedSongs,SITE_ORIGIN,verifiedAlbums,verifiedSingles} from './verified';
+import {archivedPersonaSlugs,isArchivedPersona,bobSongs,canonicalArtist,canonicalizeRelease,editorialArtistRows,mergedReleases,publicVerifiedSongs,SITE_ORIGIN,verifiedAlbums,verifiedSingles} from './verified';
 
 test('public metadata uses only the verified canonical www domain',()=>assert.equal(SITE_ORIGIN,'https://www.sumgrecords.com'));
-test('all seven roster links work without an active CMS row; artist alias unifies',()=>{
+test('only artists with verified releases are public; unreleased personas stay archived',()=>{
  const a=editorialArtistRows([]);
- assert.equal(a.length,7);
+ assert.equal(a.length,5);
  assert.equal(canonicalArtist('mar-rick'),'marrick');
  assert.ok(a.find(x=>x.slug==='marrick'&&x.bio.includes('Mar Rick')&&!x.genre));
- assert.ok(a.find(x=>x.slug==='yosin'&&!x.socialLinks?.appleMusic));
+ assert.deepEqual([...archivedPersonaSlugs],['yosin','jayno']);
+ assert.ok(a.every(x=>!isArchivedPersona(x.slug)));
+ assert.equal(editorialArtistRows([{...a[0],slug:'jayno'}]).some(x=>x.slug==='jayno'),false);
  assert.equal(a.filter(x=>x.socialLinks?.spotify?.startsWith('https://open.spotify.com/artist/')).length,4);
  assert.equal(a.find(x=>x.slug==='marrick')?.spotifyId,'4A65fhK41XMNhSAIjCzExs');
 });

@@ -21,10 +21,10 @@ export async function generateMetadata({ params }: Props) {
   if (!product) return { title: "Product Not Found — SUMG Shop" }
   return {
     title: `${product.title} — SUMG Shop`,
-    description: product.description ?? `${product.title} by ${product.vendor}`,
+    description: product.usingFallback ? `${product.title} — concept preview, not for sale.` : product.description ?? `${product.title} by ${product.vendor}`,
     openGraph: {
       title: `${product.title} — SUMG Records Shop`,
-      description: product.description ?? `${product.title} by ${product.vendor}`,
+      description: product.usingFallback ? `${product.title} — concept preview, not for sale.` : product.description ?? `${product.title} by ${product.vendor}`,
       images: product.imageUrl ? [{ url: product.imageUrl }] : [],
     },
   }
@@ -96,12 +96,12 @@ export default async function ProductPage({ params }: Props) {
                     </div>
                   )}
 
-                  {soldOut && (
+                  {!product.usingFallback && soldOut && (
                     <span className="absolute top-4 left-4 text-[9px] tracking-[0.25em] uppercase bg-black/80 text-white/40 px-3 py-1.5">
                       Sold Out
                     </span>
                   )}
-                  {lowStock && (
+                  {!product.usingFallback && lowStock && (
                     <span className="absolute top-4 left-4 text-[9px] tracking-[0.25em] uppercase bg-yellow-500/10 text-yellow-400/80 px-3 py-1.5">
                       Only {product.inventory} left
                     </span>
@@ -154,14 +154,14 @@ export default async function ProductPage({ params }: Props) {
                     {product.title}
                   </h1>
 
-                  <div className="flex items-baseline gap-4 mb-6">
+                  {!product.usingFallback && <div className="flex items-baseline gap-4 mb-6">
                     <span className="text-3xl font-black text-white">{fmt(product.price)}</span>
                     {product.compareAtPrice && product.compareAtPrice > product.price && (
                       <span className="text-sm text-white/25 line-through">{fmt(product.compareAtPrice)}</span>
                     )}
-                  </div>
+                  </div>}
 
-                  {product.description && (
+                  {!product.usingFallback && product.description && (
                     <p className="text-sm text-white/50 leading-relaxed max-w-md">
                       {product.description}
                     </p>
@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: Props) {
                 {/* Add to cart */}
                 <div className="border-t border-white/5 pt-8">
                   {product.usingFallback ? (
-                    <p role="status" className="text-sm text-white/70">Online purchasing is unavailable right now. This product is shown for reference.</p>
+                    <p role="status" className="text-sm text-white/70">Concept preview · Not for sale. Price and availability are not confirmed.</p>
                   ) : product.variants.length > 0 ? (
                     <AddToCartButton
                       variants={product.variants}

@@ -13,15 +13,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: {
     absolute:
-      "SUMG Records — Modern Music Label, Creator Platform & Artist Ecosystem",
+      "SUMG Records — Independent Music Label",
   },
   description:
-    "SUMG Records is a modern music label, creator platform, artist ecosystem, and commerce brand built for the future of entertainment.",
+    "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
   openGraph: {
     title:
-      "SUMG Records — Modern Music Label, Creator Platform & Artist Ecosystem",
+      "SUMG Records — Independent Music Label",
     description:
-      "SUMG Records is a modern music label, creator platform, artist ecosystem, and commerce brand built for the future of entertainment.",
+      "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
     url: "/",
   },
 };
@@ -97,9 +97,7 @@ export default async function Home() {
 
             {/* Sub-copy */}
             <p className="text-sm md:text-base text-white/35 max-w-lg leading-relaxed mb-12 animate-fade-in-up delay-400">
-              SUMG Records is an independent label building artists and sound
-              worlds with precision. Seven artists. Five producers. One
-              ecosystem.
+              Explore the SUMG Records roster, released music, and the people behind the records.
             </p>
 
             {/* CTAs */}
@@ -117,24 +115,6 @@ export default async function Home() {
                 Latest Releases
               </a>
             </div>
-          </div>
-
-          {/* Stats row */}
-          <div className="mt-20 pt-10 border-t border-white/5 grid grid-cols-3 gap-8 max-w-md animate-fade-in-up delay-600">
-            {[
-              { value: "7", label: "Artists" },
-              { value: "5", label: "Producers" },
-              { value: "5", label: "Brand Worlds" },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <p className="text-3xl font-black text-white tracking-tight leading-none">
-                  {stat.value}
-                </p>
-                <p className="text-[10px] tracking-[0.2em] uppercase text-white/25 mt-1">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
           </div>
 
           {/* Scroll cue */}

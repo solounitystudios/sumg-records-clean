@@ -294,16 +294,16 @@ export default async function ReleasePage({ params }: Props) {
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-white/[0.06] px-6 py-6 hover:border-white/10 transition-colors">
               <div>
-                <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-1">Official Merch</p>
+                <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-1">Merch Concepts</p>
                 <p className="text-sm text-white/60">
-                  Shop apparel, accessories, and limited editions from the SUMG brand worlds.
+                  Explore apparel and accessory concepts from the SUMG brand worlds.
                 </p>
               </div>
               <Link
                 href="/brands"
                 className="bg-white text-black text-[10px] tracking-[0.25em] uppercase px-6 py-3 hover:bg-white/90 transition-colors shrink-0"
               >
-                Shop Now →
+                View concepts →
               </Link>
             </div>
           </div>

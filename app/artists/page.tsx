@@ -7,12 +7,12 @@ export const metadata = {
   alternates: { canonical: "/artists" },
   title: "Artists",
   description:
-    "Explore the SUMG Records artist roster — seven independent artists each with a distinct sound, vision, and world.",
+    "Explore SUMG Records artist profiles with verified releases.",
   openGraph: {
     url: "/artists",
     title: "Artists — SUMG Records",
     description:
-      "Explore the SUMG Records artist roster — seven independent artists each with a distinct sound, vision, and world.",
+      "Explore SUMG Records artist profiles with verified releases.",
   },
 };
 

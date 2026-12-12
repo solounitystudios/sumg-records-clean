@@ -7,12 +7,12 @@ export const metadata = {
   alternates: { canonical: "/songs" },
   title: "Songs",
   description:
-    "Stream and explore every song in the SUMG Records catalogue — singles, album tracks, and exclusive releases from our independent artist roster.",
+    "Explore songs, singles, and album tracks in the public SUMG Records catalog.",
   openGraph: {
     url: "/songs",
     title: "Songs — SUMG Records",
     description:
-      "Stream and explore every song in the SUMG Records catalogue — singles, album tracks, and exclusive releases from our independent artist roster.",
+      "Explore songs, singles, and album tracks in the public SUMG Records catalog.",
   },
 };
 

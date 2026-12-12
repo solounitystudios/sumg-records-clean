@@ -236,7 +236,7 @@ export default async function ArtistPage({ params }: Props) {
                 <p className="text-base font-semibold text-white/80">
                   {artist.shopUrl ? `Shop ${artist.name}` : "Shop SUMG"}
                 </p>
-                <p className="text-xs text-white/35 mt-1">Apparel, accessories &amp; exclusive drops.</p>
+                <p className="text-xs text-white/35 mt-1">Apparel and accessory concepts.</p>
               </div>
               <a
                 href={artist.shopUrl ?? "/brands"}

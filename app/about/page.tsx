@@ -4,11 +4,11 @@ import { Footer } from "@/components/site/Footer";
 export const metadata = {
   title: "About",
   description:
-    "SUMG Records is an independent music label and creator platform built from the ground up — prioritising artist ownership, creative control, and long-term vision.",
+    "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
   openGraph: {
     title: "About — SUMG Records",
     description:
-      "SUMG Records is an independent music label and creator platform built from the ground up — prioritising artist ownership, creative control, and long-term vision.",
+      "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
   },
 };
 
@@ -34,52 +34,8 @@ export default function AboutPage() {
               <span className="text-white/30">SUMG</span>
             </h1>
             <div className="max-w-2xl space-y-6 text-base text-white/45 leading-loose">
-              <p>
-                SUMG Records is a premium independent music label built from the
-                ground up. We do not follow industry templates. We build our own.
-              </p>
-              <p>
-                Our roster is intentional. Seven artists. Each with a distinct
-                world. Each developed with long-term vision, not short-term
-                momentum.
-              </p>
-              <p>
-                Our producers are architects. They do not make background music —
-                they construct environments for the artists they serve.
-              </p>
-              <p>
-                Beyond music, SUMG operates across five brand worlds: fashion,
-                lifestyle, sound, visual arts, and publishing. Each world is its
-                own identity. Together they form a system.
-              </p>
-              <p>
-                We are independent by design. That means our artists retain
-                ownership, control, and creative authority. We exist to amplify,
-                not to own.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats */}
-        <section className="py-24 border-b border-white/5">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/[0.04]">
-              {[
-                { label: "Founded", value: "Independent", sub: "No external ownership" },
-                { label: "Artists", value: "7 Active", sub: "Each with a distinct world" },
-                { label: "Brand Worlds", value: "5 Imprints", sub: "Fashion · Sound · Publishing · more" },
-              ].map((item) => (
-                <div key={item.label} className="bg-black p-10 group hover:bg-white/[0.02] transition-colors duration-400">
-                  <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-3">
-                    {item.label}
-                  </p>
-                  <p className="text-2xl md:text-3xl font-black text-white tracking-tight mb-2">
-                    {item.value}
-                  </p>
-                  <p className="text-xs text-white/25 leading-relaxed">{item.sub}</p>
-                </div>
-              ))}
+              <p>SUMG Records is an independent music label. This site brings together the artist roster, released music, and documented production credits.</p>
+              <p>Brand Worlds shows projects in development. A concept or product preview is not a store launch or an offer to buy.</p>
             </div>
           </div>
         </section>
