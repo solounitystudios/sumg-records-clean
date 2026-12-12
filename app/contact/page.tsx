@@ -1,6 +1,5 @@
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { ContactForm } from "@/components/site/ContactForm";
 
 export const metadata = {
   title: "Contact",
@@ -14,11 +13,15 @@ export const metadata = {
 };
 
 interface Props {
-  searchParams: Promise<{ subject?: string }>;
+  searchParams: Promise<{ subject?: string | string[] }>;
 }
 
 export default async function ContactPage({ searchParams }: Props) {
   const { subject } = await searchParams;
+  const subjectLine = typeof subject === "string"
+    ? subject.toWellFormed().replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120).toWellFormed()
+    : "";
+  const emailHref = `mailto:contact@sumgrecords.com${subjectLine ? `?subject=${encodeURIComponent(subjectLine)}` : ""}`;
 
   return (
     <>
@@ -65,19 +68,17 @@ export default async function ContactPage({ searchParams }: Props) {
                   ))}
                 </div>
 
-                <div className="mt-16 border-t border-white/[0.05] pt-8">
-                  <p className="text-[9px] tracking-[0.3em] uppercase text-white/15 mb-2">
-                    Response time
-                  </p>
-                  <p className="text-xs text-white/30 leading-relaxed">
-                    We respond to all enquiries within 2–3 business days.
-                    Press and submission requests are reviewed weekly.
-                  </p>
-                </div>
               </div>
 
-              {/* Live contact form */}
-              <ContactForm defaultSubject={subject} />
+              <section aria-labelledby="email-heading" className="border border-white/15 p-6 sm:p-10 self-start">
+                <h2 id="email-heading" className="text-2xl font-bold text-white">Send us an email</h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/70">
+                  Use the address for your topic, or email our general inbox. The button opens a draft in your email app. Nothing is sent until you press Send.
+                </p>
+                <a href={emailHref} className="mt-6 inline-flex min-h-11 items-center border border-white/35 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4">
+                  Email SUMG Records
+                </a>
+              </section>
             </div>
           </div>
         </section>
