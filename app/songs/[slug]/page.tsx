@@ -1,3 +1,5 @@
+import { bobCredits } from "@/lib/catalog/bob-public-credits";
+import { bobSlug } from "@/lib/catalog/verified";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/site/Navbar";
@@ -33,9 +35,11 @@ export async function generateMetadata({ params }: Props) {
     ? `${song.title} by ${parts} — listen on SUMG Records.`
     : `${song.title} — listen on SUMG Records.`;
   return {
+    alternates: { canonical: `/songs/${song.slug}` },
     title: `${song.title} — ${song.artistName}`,
     description: desc,
     openGraph: {
+      url: `/songs/${song.slug}`,
       title: `${song.title} — ${song.artistName} — SUMG Records`,
       description: desc,
       ...(imageUrl && { images: [{ url: imageUrl }] }),
@@ -149,6 +153,12 @@ export default async function SongPage({ params }: Props) {
           </section>
         )}
 
+        {song.releaseSlug===bobSlug&&song.trackNumber&&<section className="border-b border-white/5 py-12" aria-label="Verified B.O.B. credits">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <h2 className="text-lg font-semibold">Track credits</h2>
+            <ul className="mt-4 grid gap-2">{bobCredits(song.trackNumber).map(c=><li key={c.slug+":"+c.role}><Link href={`/producers/${c.slug}`} className="underline">{c.name}</Link> · {c.role}</li>)}</ul>
+          </div>
+        </section>}
         {/* Credits */}
         {producerCredits.length > 0 && (
           <section className="py-12 border-b border-white/5">

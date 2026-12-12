@@ -1,6 +1,9 @@
+import { bobYouTube } from "@/lib/catalog/verified";
 import Image from "next/image";
 
 const links = [
+  { label: "Album on YouTube", href: bobYouTube },
+  { label: "View tracklist", href: "/releases/bob-beauty-over-brains" },
   { label: "Album on Apple Music", href: "https://music.apple.com/us/album/b-o-b-beauty-over-brains/6844747828" },
   { label: "Album on Spotify", href: "https://open.spotify.com/album/0qqoWRQququ2bQc7JcGJ5i" },
   { label: "Play Mi Body on Apple Music", href: "https://music.apple.com/us/album/mi-body-feat-lysandra-noir/6844747828?i=6844747835" },

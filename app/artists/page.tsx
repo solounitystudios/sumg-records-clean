@@ -4,10 +4,12 @@ import { ArtistCard } from "@/components/cards/ArtistCard";
 import { getAllArtists, getPublicSongCountsByArtist } from "@/lib/cms";
 
 export const metadata = {
+  alternates: { canonical: "/artists" },
   title: "Artists",
   description:
     "Explore the SUMG Records artist roster — seven independent artists each with a distinct sound, vision, and world.",
   openGraph: {
+    url: "/artists",
     title: "Artists — SUMG Records",
     description:
       "Explore the SUMG Records artist roster — seven independent artists each with a distinct sound, vision, and world.",

@@ -10,6 +10,7 @@ import { VisionSection } from "@/components/home/VisionSection";
 import { getAllArtists, getPublishedReleases, getAllProducers, getAllBrands } from "@/lib/cms";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: {
     absolute:
       "SUMG Records — Modern Music Label, Creator Platform & Artist Ecosystem",

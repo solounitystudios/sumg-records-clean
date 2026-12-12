@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {source:"/artists/mar-rick",destination:"/artists/marrick",permanent:true},
+      {source:"/press",destination:"/contact?subject=Press%20Inquiry",permanent:false},
+      {source:"/publishing",destination:"/contact?subject=Publishing%20Inquiry",permanent:false},
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "110mb",

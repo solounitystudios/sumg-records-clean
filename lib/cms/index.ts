@@ -7,6 +7,7 @@ import { producers as rawProducers } from "@/data/producers";
 import { releases as rawReleases } from "@/data/releases";
 import { songs as rawSongs } from "@/data/songs";
 
+import {canonicalArtist,canonicalizeRelease,canonicalizeSong,editorialArtistRows,knownRelease,mergedReleases,mergedSongs,publicVerifiedSongs} from "@/lib/catalog/verified";
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -16,7 +17,7 @@ function getSupabaseClient() {
 
 // ─── Releases ────────────────────────────────────────────────────────────────
 
-export async function getPublishedReleases(): Promise<CMSRelease[]> {
+async function getDatabasePublishedReleases(): Promise<CMSRelease[]> {
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -42,7 +43,14 @@ export async function getPublishedReleases(): Promise<CMSRelease[]> {
     });
 }
 
+export async function getPublishedReleases(): Promise<CMSRelease[]> {return mergedReleases(await getDatabasePublishedReleases());}
 export async function getReleaseBySlug(slug: string): Promise<CMSRelease | undefined> {
+  const known=knownRelease(slug);
+  if(known) return known;
+  const result=await getDatabaseReleaseBySlug(slug);
+  return result && canonicalizeRelease(result);
+}
+async function getDatabaseReleaseBySlug(slug: string): Promise<CMSRelease | undefined> {
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -61,36 +69,12 @@ export async function getReleaseBySlug(slug: string): Promise<CMSRelease | undef
 }
 
 export async function getArtistReleases(artistSlug: string): Promise<CMSRelease[]> {
-  const sb = getSupabaseClient();
-  if (sb) {
-    const { data, error } = await sb
-      .from("releases")
-      .select("*")
-      .eq("artist_slug", artistSlug)
-      .eq("status", "published")
-      .eq("is_visible", true);
-    if (!error && data) {
-      return data
-        .map(rowToRelease)
-        .filter((r) => {
-          if (!r.publishAt) return true;
-          return new Date(r.publishAt) <= new Date();
-        });
-    }
-    if (error) console.error("[cms] artist releases:", error.message);
-  }
-  const published = (rawReleases as CMSRelease[])
-    .filter((r) => r.status === "published" && r.isVisible)
-    .filter((r) => {
-      if (!r.publishAt) return true;
-      return new Date(r.publishAt) <= new Date();
-    });
-  return published.filter((r) => r.artistSlug === artistSlug);
+ return (await getPublishedReleases()).filter(r=>r.artistSlug===canonicalArtist(artistSlug));
 }
 
-// ─── Artists ─────────────────────────────────────────────────────────────────
-
-export async function getAllArtists(): Promise<CMSArtist[]> {
+export async function getAllArtists() {return editorialArtistRows(await getDatabaseArtists());}
+export async function getArtistBySlug(slug:string) {return (await getAllArtists()).find(a=>a.slug===canonicalArtist(slug));}
+async function getDatabaseArtists(): Promise<CMSArtist[]> {
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -102,23 +86,6 @@ export async function getAllArtists(): Promise<CMSArtist[]> {
     if (error) console.error("[cms] artists:", error.message);
   }
   return (rawArtists as CMSArtist[]).filter((a) => !a.status || a.status === "active");
-}
-
-export async function getArtistBySlug(slug: string): Promise<CMSArtist | undefined> {
-  const sb = getSupabaseClient();
-  if (sb) {
-    const { data, error } = await sb
-      .from("artists")
-      .select("*")
-      .eq("slug", slug)
-      .eq("status", "active")
-      .maybeSingle();
-    if (!error && data) return rowToArtist(data);
-    if (error) console.error("[cms] artist by slug:", error.message);
-  }
-  return (rawArtists as CMSArtist[]).find(
-    (a) => a.slug === slug && (!a.status || a.status === "active")
-  );
 }
 
 // ─── Producers ───────────────────────────────────────────────────────────────
@@ -159,13 +126,14 @@ export async function getAllBrands(): Promise<CMSBrand[]> {
       .from("brands")
       .select("*")
       .order("sort_order", { ascending: true });
-    if (!error && data) return data.map(rowToBrand);
+    if (!error && data) return (rawBrands as CMSBrand[]).map(local=>local.slug==="moon-spell"?local:data.map(rowToBrand).find(x=>x.slug===local.slug)??local);
     if (error) console.error("[cms] brands:", error.message);
   }
   return rawBrands as CMSBrand[];
 }
 
 export async function getBrandBySlug(slug: string): Promise<CMSBrand | undefined> {
+  if(slug==="moon-spell")return (rawBrands as CMSBrand[]).find(b=>b.slug===slug);
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -181,7 +149,7 @@ export async function getBrandBySlug(slug: string): Promise<CMSBrand | undefined
 
 // ─── Songs ───────────────────────────────────────────────────────────────────
 
-export async function getPublicSongs(): Promise<CMSSong[]> {
+async function getDatabaseSongs(): Promise<CMSSong[]> {
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -195,7 +163,10 @@ export async function getPublicSongs(): Promise<CMSSong[]> {
   return (rawSongs as CMSSong[]).filter((s) => s.status === "published" && s.isVisible);
 }
 
+export async function getPublicSongs(): Promise<CMSSong[]> {return mergedSongs(await getDatabaseSongs());}
 export async function getSongBySlug(slug: string): Promise<CMSSong | undefined> {
+  const verified=publicVerifiedSongs().find(s=>s.slug===slug);
+  if(verified) return verified;
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -205,7 +176,7 @@ export async function getSongBySlug(slug: string): Promise<CMSSong | undefined> 
       .eq("status", "published")
       .eq("is_visible", true)
       .maybeSingle();
-    if (!error && data) return rowToSong(data);
+    if (!error && data) return canonicalizeSong(rowToSong(data));
     if (error) console.error("[cms] song by slug:", error.message);
   }
   return (rawSongs as CMSSong[]).find(
@@ -214,23 +185,11 @@ export async function getSongBySlug(slug: string): Promise<CMSSong | undefined> 
 }
 
 export async function getSongsForArtist(artistSlug: string): Promise<CMSSong[]> {
-  const sb = getSupabaseClient();
-  if (sb) {
-    const { data, error } = await sb
-      .from("songs")
-      .select("*")
-      .eq("artist_slug", artistSlug)
-      .eq("status", "published")
-      .eq("is_visible", true);
-    if (!error && data) return data.map(rowToSong);
-    if (error) console.error("[cms] songs for artist:", error.message);
-  }
-  return (rawSongs as CMSSong[]).filter(
-    (s) => s.artistSlug === artistSlug && s.status === "published" && s.isVisible
-  );
+ return (await getPublicSongs()).filter(s=>s.artistSlug===canonicalArtist(artistSlug));
 }
-
 export async function getSongsForRelease(releaseSlug: string): Promise<CMSSong[]> {
+  const known=publicVerifiedSongs().filter(s=>s.releaseSlug===releaseSlug);
+  if(known.length) return known;
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
@@ -253,26 +212,10 @@ export async function getAllPublicSongSlugs(): Promise<string[]> {
 }
 
 export async function getPublicSongCountsByArtist(): Promise<Record<string, number>> {
-  const sb = getSupabaseClient();
-  if (sb) {
-    const { data } = await sb
-      .from("songs")
-      .select("artist_slug")
-      .eq("status", "published")
-      .eq("is_visible", true);
-    if (data) {
-      return (data as { artist_slug: string | null }[]).reduce<Record<string, number>>((acc, s) => {
-        if (s.artist_slug) acc[s.artist_slug] = (acc[s.artist_slug] ?? 0) + 1;
-        return acc;
-      }, {});
-    }
-  }
-  return (rawSongs as { artistSlug?: string; status?: string; isVisible?: boolean }[])
-    .filter((s) => s.status === "published" && s.isVisible)
-    .reduce<Record<string, number>>((acc, s) => {
-      if (s.artistSlug) acc[s.artistSlug] = (acc[s.artistSlug] ?? 0) + 1;
-      return acc;
-    }, {});
+ return (await getPublicSongs()).reduce<Record<string,number>>((counts,song)=>{
+   counts[song.artistSlug]=(counts[song.artistSlug]??0)+1;
+   return counts;
+ },{});
 }
 
 // Spotify snapshot reads/writes moved to lib/cms/admin-spotify.ts — that

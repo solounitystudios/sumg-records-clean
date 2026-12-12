@@ -1,3 +1,4 @@
+import { bobSummaryForContributor } from "@/lib/catalog/bob-public-credits";
 import { CMSProducer } from "@/lib/types";
 
 interface ProducerCardProps {
@@ -29,7 +30,7 @@ export function ProducerCard({ producer, index }: ProducerCardProps) {
         </p>
 
         <p className="text-[10px] tracking-[0.15em] uppercase text-white/20 mt-3">
-          Credits: {producer.credits}
+          {bobSummaryForContributor(producer.slug) ? `Credits: ${bobSummaryForContributor(producer.slug)}` : null}
         </p>
       </div>
 

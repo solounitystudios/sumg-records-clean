@@ -4,10 +4,12 @@ import { BrandCard } from "@/components/cards/BrandCard";
 import { getAllBrands } from "@/lib/cms";
 
 export const metadata = {
+  alternates: { canonical: "/brands" },
   title: "Brand Worlds",
   description:
     "Discover the active brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
   openGraph: {
+    url: "/brands",
     title: "Brand Worlds — SUMG Records",
     description:
       "Discover the active brand worlds of SUMG Records — spanning fashion, lifestyle, sound, visual arts, and publishing.",
@@ -15,7 +17,7 @@ export const metadata = {
 };
 
 export default async function BrandsPage() {
-  const brands = (await getAllBrands()).filter((brand) => brand.isActive);
+  const brands = await getAllBrands();
   return (
     <>
       <Navbar />

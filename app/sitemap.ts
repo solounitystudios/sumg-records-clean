@@ -1,3 +1,4 @@
+import { SITE_ORIGIN as BASE_URL } from "@/lib/catalog/verified";
 import type { MetadataRoute } from "next";
 import {
   getAllArtists,
@@ -7,8 +8,6 @@ import {
   getAllPublicSongSlugs,
 } from "@/lib/cms";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sumgrecords.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [artists, releases, brands, producers, songSlugs] = await Promise.all([
@@ -26,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/songs`, lastModified: new Date(), priority: 0.8, changeFrequency: "weekly" },
     { url: `${BASE_URL}/producers`, lastModified: new Date(), priority: 0.7, changeFrequency: "monthly" },
     { url: `${BASE_URL}/brands`, lastModified: new Date(), priority: 0.8, changeFrequency: "monthly" },
+    { url: `${BASE_URL}/news`, lastModified: new Date(), priority: 0.6, changeFrequency: "weekly" },
     { url: `${BASE_URL}/about`, lastModified: new Date(), priority: 0.7, changeFrequency: "monthly" },
     { url: `${BASE_URL}/contact`, lastModified: new Date(), priority: 0.6, changeFrequency: "yearly" },
   ];
@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const releaseRoutes: MetadataRoute.Sitemap = releases.map((release) => ({
     url: `${BASE_URL}/releases/${release.slug}`,
-    lastModified: release.releaseDate ? new Date(release.releaseDate) : new Date(),
+    ...(release.releaseDate ? {lastModified:new Date(release.releaseDate)} : {}),
     priority: 0.7,
     changeFrequency: "yearly" as const,
   }));
@@ -59,7 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const brandRoutes: MetadataRoute.Sitemap = brands
-    .filter((b) => b.isActive)
     .map((brand) => ({
       url: `${BASE_URL}/brands/${brand.slug}`,
       lastModified: new Date(),

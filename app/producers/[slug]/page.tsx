@@ -1,3 +1,5 @@
+import { bobCreditsForContributor, bobSummaryForContributor } from "@/lib/catalog/bob-public-credits";
+import { bobSongs } from "@/lib/catalog/verified";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -58,7 +60,7 @@ export default async function ProducerPage({ params }: Props) {
           <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pb-24 pt-44">
             <p className="text-[10px] tracking-[0.35em] uppercase text-white/30 mb-3">{producer.specialty}</p>
             <h1 className="text-6xl md:text-8xl font-black tracking-tight text-white leading-none mb-6">{producer.name}</h1>
-            <p className="text-sm text-white/30 tracking-widest max-w-sm">Credits: {producer.credits}</p>
+            {bobSummaryForContributor(slug)&&<p className="max-w-sm text-sm text-white/70">{bobSummaryForContributor(slug)}</p>}
           </div>
         </section>
 
@@ -100,6 +102,10 @@ export default async function ProducerPage({ params }: Props) {
           </div>
         </section>
       </main>
+      {bobCreditsForContributor(slug).length>0&&<section className="mx-auto max-w-7xl px-6 py-12" aria-label="Track credit details">
+        <h2 className="text-xl font-semibold">Verified B.O.B. credits</h2>
+        <ul className="mt-4 grid gap-2">{bobCreditsForContributor(slug).map(c=><li key={c.track+":"+c.role}><a className="underline" href={`/songs/${bobSongs[c.track-1].slug}`}>{bobSongs[c.track-1].title}</a> · {c.role}</li>)}</ul>
+      </section>}
       <Footer />
     </>
   );

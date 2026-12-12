@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_ORIGIN } from "@/lib/catalog/verified";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://sumgrecords.com"
-  ),
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     template: "%s — SUMG Records",
     default: "SUMG Records — Modern Music Label & Creator Platform",
@@ -27,7 +26,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@sumgrecords",
     images: ["/og-image.svg"],
   },
   robots: {

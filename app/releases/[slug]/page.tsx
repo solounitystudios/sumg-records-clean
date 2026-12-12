@@ -1,8 +1,10 @@
+import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { bobSlug, bobYouTube } from "@/lib/catalog/verified";
 import { getPublishedReleases, getReleaseBySlug, getSongsForRelease, getAllProducers, getArtistBySlug } from "@/lib/cms";
 import { DSPButtonGroup } from "@/components/admin/DSPLinksPanel";
 import { SpotifyReleasePanel } from "@/components/SpotifyReleasePanel";
@@ -24,9 +26,11 @@ export async function generateMetadata({ params }: Props) {
     : `${release.title} by ${release.artistName} — available on SUMG Records.`;
   const desc = rawDesc.length > 160 ? `${rawDesc.slice(0, 160)}…` : rawDesc;
   return {
+    alternates: { canonical: `/releases/${release.slug}` },
     title: release.title,
     description: desc,
     openGraph: {
+      url: `/releases/${release.slug}`,
       title: `${release.title} — SUMG Records`,
       description: desc,
       ...(release.coverArtUrl ? { images: [{ url: release.coverArtUrl }] } : {}),
@@ -50,6 +54,7 @@ export default async function ReleasePage({ params }: Props) {
     name: allProducers.find((p) => p.slug === pSlug)?.name ?? pSlug,
   }));
   const artist = await getArtistBySlug(release.artistSlug);
+  const inlineTracklist=release.tracklist;
 
   return (
     <>
@@ -108,6 +113,7 @@ export default async function ReleasePage({ params }: Props) {
             {release.releaseDate && (
               <p className="text-[10px] tracking-[0.2em] uppercase text-white/20 mt-4">
                 {new Date(release.releaseDate).toLocaleDateString("en-US", {
+                  timeZone: "UTC",
                   year: "numeric",
                   month: "long",
                   day: "numeric",
@@ -117,6 +123,9 @@ export default async function ReleasePage({ params }: Props) {
           </div>
         </section>
 
+        {slug===bobSlug&&<section className="mx-auto max-w-7xl px-6 py-6">
+          <a className="underline" href={bobYouTube}>Listen to the official B.O.B. album playlist on YouTube</a>
+        </section>}
         {/* Cover art — full display on mobile */}
         {release.coverArtUrl && (
           <section className="py-12 border-b border-white/5 md:hidden">
@@ -155,6 +164,9 @@ export default async function ReleasePage({ params }: Props) {
                       {song.isExplicit && (
                         <span className="ml-2 text-[9px] border border-white/15 text-white/20 px-1.5 py-0.5">E</span>
                       )}
+                      {slug===bobSlug&&song.trackNumber&&<span className="mt-1 block text-xs text-white/65">
+                        {bobCredits(song.trackNumber).map(c=>c.name+" · "+c.role).join(" / ")}
+                      </span>}
                     </span>
                     {song.duration && (
                       <span className="text-[11px] font-mono text-white/20">{song.duration}</span>
@@ -168,12 +180,12 @@ export default async function ReleasePage({ params }: Props) {
         )}
 
         {/* Fallback: inline tracklist when songs table is empty */}
-        {linkedSongs.length === 0 && release.tracklist && release.tracklist.length > 0 && (
+        {linkedSongs.length === 0 && inlineTracklist && inlineTracklist.length > 0 && (
           <section className="py-20 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-8">Tracklist</p>
               <div className="space-y-0 max-w-2xl">
-                {release.tracklist.map((track, i) => (
+                {inlineTracklist.map((track, i) => (
                   <div key={track.id} className="flex items-center gap-5 py-4 border-b border-white/5 group hover:bg-white/[0.02] px-2 transition-colors">
                     <span className="text-[11px] font-mono text-white/20 min-w-[2rem]">
                       {String(track.trackNumber ?? i + 1).padStart(2, "0")}

@@ -4,10 +4,12 @@ import { ProducerCard } from "@/components/cards/ProducerCard";
 import { getAllProducers } from "@/lib/cms";
 
 export const metadata = {
+  alternates: { canonical: "/producers" },
   title: "Producers",
   description:
     "Meet the producer network behind SUMG Records — five architects of sound building environments for the artists they serve.",
   openGraph: {
+    url: "/producers",
     title: "Producers — SUMG Records",
     description:
       "Meet the producer network behind SUMG Records — five architects of sound building environments for the artists they serve.",

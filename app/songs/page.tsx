@@ -4,10 +4,12 @@ import { getPublicSongs, getPublishedReleases } from "@/lib/cms";
 import Link from "next/link";
 
 export const metadata = {
+  alternates: { canonical: "/songs" },
   title: "Songs",
   description:
     "Stream and explore every song in the SUMG Records catalogue — singles, album tracks, and exclusive releases from our independent artist roster.",
   openGraph: {
+    url: "/songs",
     title: "Songs — SUMG Records",
     description:
       "Stream and explore every song in the SUMG Records catalogue — singles, album tracks, and exclusive releases from our independent artist roster.",

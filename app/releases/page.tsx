@@ -8,10 +8,12 @@ import { ReleaseFilters } from "@/components/catalog/ReleaseFilters";
 import { releaseBrowse, type ReleaseSearch } from "@/components/catalog/release-browse";
 
 export const metadata = {
+  alternates: { canonical: "/releases" },
   title: "Releases",
   description:
     "Browse the full SUMG Records catalogue — singles, EPs, albums, and projects from our independent artist roster.",
   openGraph: {
+    url: "/releases",
     title: "Releases — SUMG Records",
     description:
       "Browse the full SUMG Records catalogue — singles, EPs, albums, and projects from our independent artist roster.",
@@ -53,9 +55,9 @@ export default async function ReleasesPage({ searchParams }: { searchParams: Pro
         <section className="mx-auto max-w-7xl px-6 py-12 lg:px-10" aria-labelledby="browse-releases">
           <h2 id="browse-releases" className="mb-5 text-2xl font-bold">Browse the catalogue</h2>
           <ReleaseFilters browse={browse} />
-          {browse.filtered && browse.spotlightMatches && <BobReleaseSpotlight />}
-          <p className="mb-4 text-sm text-white/75">{browse.results.length} {browse.results.length === 1 ? "catalogue release" : "catalogue releases"}{browse.filtered && browse.spotlightMatches ? " and 1 featured release" : ""} shown</p>
-          {browse.results.length === 0 && !(browse.filtered && browse.spotlightMatches) && <p className="text-white/75">No catalogue releases match. Try a different search or clear the filters.</p>}
+          {browse.filtered && browse.spotlightMatches && !browse.results.some(r=>r.slug==="bob-beauty-over-brains") && <BobReleaseSpotlight />}
+          <p className="mb-4 text-sm text-white/75">{browse.results.length} {browse.results.length === 1 ? "catalogue release" : "catalogue releases"}{browse.filtered && browse.spotlightMatches && !browse.results.some(r=>r.slug==="bob-beauty-over-brains") ? " and 1 featured release" : ""} shown</p>
+          {browse.results.length === 0 && !(browse.filtered && browse.spotlightMatches && !browse.results.some(r=>r.slug==="bob-beauty-over-brains")) && <p className="text-white/75">No catalogue releases match. Try a different search or clear the filters.</p>}
           <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:grid-cols-4">
             {browse.results.map((release) => (
               <Link key={release.id} href={`/releases/${release.slug}`} className="block rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">

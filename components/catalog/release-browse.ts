@@ -10,7 +10,8 @@ export function releaseBrowse(releases: CMSRelease[], params: ReleaseSearch = {}
   const artists = [...new Map([...releases.map((release) => [release.artistSlug, release.artistName] as const), ["turkz", "Turkz"] as const])]
     .sort((a, b) => a[1].localeCompare(b[1]));
   const q = one(params.q).slice(0, 100);
-  const rawArtist = one(params.artist);
+  const requestedArtist = one(params.artist);
+  const rawArtist = requestedArtist === "mar-rick" ? "marrick" : requestedArtist;
   const artist = artists.some(([slug]) => slug === rawArtist) ? rawArtist : "";
   const rawType = one(params.type);
   const type = types.find((item) => item === rawType) ?? "";
@@ -24,7 +25,7 @@ export function releaseBrowse(releases: CMSRelease[], params: ReleaseSearch = {}
     filtered: Boolean(q || artist || type),
     results: [...releases]
       .filter((r) => (!artist || r.artistSlug === artist) && (!type || r.type === type)
-        && terms.every((term) => normalize(r.title + " " + r.artistName).includes(term)))
+        && terms.every((term) => normalize(r.title + " " + r.artistName + (r.slug === "bob-beauty-over-brains" ? " Mi Body Lysandra Noir" : "")).includes(term)))
       .sort((a, b) => a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug)),
   };
 }

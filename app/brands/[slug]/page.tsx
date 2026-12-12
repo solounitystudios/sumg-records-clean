@@ -2,10 +2,8 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { BrandHero } from "@/components/brand-themes/BrandHero";
-import { ProductCard } from "@/components/shop/ProductCard";
 import { getAllBrands, getBrandBySlug } from "@/lib/cms";
 import { getBrandTheme } from "@/lib/brands";
-import { getProductsByBrand } from "@/lib/shopify/server";
 import Link from "next/link";
 
 interface Props { params: Promise<{ slug: string }> }
@@ -23,9 +21,11 @@ export async function generateMetadata({ params }: Props) {
     : `${brand.name} — a SUMG Records brand world.`;
   const desc = rawDesc.length > 160 ? `${rawDesc.slice(0, 160)}…` : rawDesc;
   return {
+    alternates: { canonical: `/brands/${brand.slug}` },
     title: brand.name,
     description: desc,
     openGraph: {
+      url: `/brands/${brand.slug}`,
       title: `${brand.name} — SUMG Records`,
       description: desc,
     },
@@ -34,12 +34,11 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BrandPage({ params }: Props) {
   const { slug } = await params;
-  const [brand, allBrands, brandProducts] = await Promise.all([
+  const [brand, allBrands] = await Promise.all([
     getBrandBySlug(slug),
     getAllBrands(),
-    getProductsByBrand(slug),
   ]);
-  if (!brand || !brand.isActive) notFound();
+  if (!brand) notFound();
 
   const theme = getBrandTheme(slug);
 
@@ -48,7 +47,7 @@ export default async function BrandPage({ params }: Props) {
       <Navbar />
 
       {/* Brand hero — fully distinct per brand */}
-      <BrandHero brand={brand} theme={theme} />
+      <BrandHero brand={{...brand,heroHeadline:brand.name,campaignStatus:undefined,collectionName:undefined}} theme={theme} />
 
       {/* Brand body — also themed */}
       <section className={`py-24 border-t ${theme.borderStyle}`}>
@@ -78,73 +77,17 @@ export default async function BrandPage({ params }: Props) {
                 </p>
                 <p className={`text-2xl ${theme.headingClassName}`}>&ldquo;{brand.tagline}&rdquo;</p>
               </div>
-
-              {/* Campaign status + collection */}
-              {(brand.campaignStatus || brand.collectionName) && (
-                <div className={`p-6 ${theme.surfaceClassName} space-y-3`}>
-                  {brand.campaignStatus && (
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`text-[9px] tracking-[0.3em] uppercase px-2 py-1 ${
-                          brand.campaignStatus === "active"
-                            ? "bg-green-500/10 text-green-400"
-                            : brand.campaignStatus === "upcoming"
-                            ? "bg-yellow-500/10 text-yellow-400"
-                            : "bg-white/5 text-white/30"
-                        }`}
-                      >
-                        {brand.campaignStatus}
-                      </span>
-                      <span className="text-[10px] tracking-[0.2em] uppercase" style={{ color: theme.accentColorHex, opacity: 0.5 }}>
-                        Campaign
-                      </span>
-                    </div>
-                  )}
-                  {brand.collectionName && (
-                    <p className={`text-sm ${theme.headingClassName}`}>
-                      {brand.collectionName}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div>
-                <Link href="/contact" className={`inline-flex ${theme.buttonVariant} transition-all duration-300`}>
-                  Enquire
-                </Link>
-              </div>
+              <div><Link href="/contact" className={theme.buttonVariant}>Enquire</Link></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Brand products */}
-      {brandProducts.length > 0 && (
-        <section className={`py-20 border-t ${theme.borderStyle}`}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <p className="text-[9px] tracking-[0.4em] uppercase mb-2" style={{ color: theme.accentColorHex, opacity: 0.5 }}>
-                  Collection
-                </p>
-                <h2 className={`text-3xl ${theme.headingClassName}`}>Shop {brand.name}</h2>
-              </div>
-              <Link
-                href={`/shop?brand=${slug}`}
-                className="text-[10px] tracking-[0.2em] uppercase transition-all"
-                style={{ color: theme.accentColorHex, opacity: 0.4 }}
-              >
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04]">
-              {brandProducts.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* No verified commerce launch. */}
+      <section className="mx-auto max-w-7xl px-6 py-8">
+        <p>Brand concept. No product launch or online checkout is confirmed.</p>
+        <Link className="underline" href="/brands">Explore SUMG brand worlds</Link>
+      </section>
 
       {/* Brand navigation to other brands */}
       <section className={`py-12 border-t ${theme.borderStyle}`}>

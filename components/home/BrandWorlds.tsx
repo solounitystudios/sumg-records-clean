@@ -19,7 +19,7 @@ export function BrandWorlds({ brands }: Props) {
           </h2>
           <p className="text-sm text-white/30 max-w-[440px] mx-auto leading-relaxed">
             SUMG extends beyond music — into fashion, culture, visual arts, and
-            publishing. Each brand is a world.
+            publishing. These are creative projects, not claims of launched retail stores.
           </p>
         </div>
 

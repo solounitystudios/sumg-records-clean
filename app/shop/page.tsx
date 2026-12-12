@@ -43,7 +43,7 @@ export default async function ShopPage({ searchParams }: Props) {
               Shop
             </h1>
             <p className="text-sm text-white/35 max-w-md leading-relaxed">
-              Official merchandise from SUMG Records and its brand worlds.
+              Brand concepts and product previews. Online ordering is not available.
             </p>
           </div>
         </section>
@@ -55,7 +55,7 @@ export default async function ShopPage({ searchParams }: Props) {
               <div className="flex items-end justify-between mb-10">
                 <div>
                   <p className="text-[9px] tracking-[0.4em] uppercase text-white/20 mb-2">New &amp; Now</p>
-                  <h2 className="text-3xl font-black tracking-tight text-white leading-none">Featured Drops</h2>
+                  <h2 className="text-3xl font-black tracking-tight text-white leading-none">Product Previews</h2>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04]">

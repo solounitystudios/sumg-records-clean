@@ -1,7 +1,6 @@
+import { SITE_ORIGIN as BASE_URL } from "@/lib/catalog/verified";
 import type { MetadataRoute } from "next";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://sumgrecords.com";
 
 export default function robots(): MetadataRoute.Robots {
   return {

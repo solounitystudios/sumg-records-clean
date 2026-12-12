@@ -1,5 +1,6 @@
 "use client";
 
+import { roster } from "@/lib/catalog/verified";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/shopify/cartContext";
 
@@ -82,6 +83,12 @@ export function Navbar() {
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-8">
+          <details className="relative text-xs">
+            <summary className="cursor-pointer uppercase tracking-widest text-white/60">Roster</summary>
+            <div className="absolute top-full left-0 z-50 grid min-w-36 gap-2 border border-white/15 bg-black p-3">
+              {roster.map(([slug,name])=><a key={slug} href={`/artists/${slug}`}>{name}</a>)}
+            </div>
+          </details>
           {navLinks.map((link) => (
             <a
               key={link.label}
@@ -154,6 +161,10 @@ export function Navbar() {
       }`}
     >
       <nav className="border-t border-white/5 px-6 py-6 flex flex-col gap-1">
+        <details className="px-4 py-2">
+          <summary className="cursor-pointer">Artist roster</summary>
+          <div className="grid gap-2 py-2">{roster.map(([slug,name])=><a key={slug} href={`/artists/${slug}`} onClick={closeMenu}>{name}</a>)}</div>
+        </details>
         {mobileLinks.map((link) => (
           <a
             key={link.label}

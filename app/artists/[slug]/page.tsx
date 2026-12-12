@@ -1,5 +1,6 @@
+import { zysonFacebook } from "@/lib/catalog/verified";
 import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/site/Navbar";
@@ -38,9 +39,11 @@ export async function generateMetadata({ params }: Props) {
       : artist.bio
     : `${artist.name} — Artist on SUMG Records.`;
   return {
+    alternates: { canonical: `/artists/${artist.slug}` },
     title: artist.name,
     description: bioDesc,
     openGraph: {
+      url: `/artists/${artist.slug}`,
       title: `${artist.name} — SUMG Records`,
       description: bioDesc,
       ...(imageUrl && { images: [{ url: imageUrl }] }),
@@ -54,6 +57,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ArtistPage({ params }: Props) {
   const { slug } = await params;
+  if (slug === "mar-rick") permanentRedirect("/artists/marrick");
   const artist = await getArtistBySlug(slug);
   if (!artist || (artist.status && artist.status !== "active")) notFound();
 
@@ -269,6 +273,7 @@ export default async function ArtistPage({ params }: Props) {
 
         <EmailSignup />
       </main>
+      {artist.slug==="zyson"&&<p className="mx-auto max-w-7xl px-6 py-8"><a className="underline" href={zysonFacebook}>Zyson on Facebook</a></p>}
       <Footer />
     </>
   );
