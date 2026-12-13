@@ -34,7 +34,7 @@ const NAV: NavSection[] = [
     ),
     items: [
       { label: "Command Center", href: "/admin", exact: true },
-      { label: "Data Health", href: "/admin/command-center#data-health" },
+      { label: "Data Health", href: "/admin#data-health" },
       { label: "Alerts", href: "/admin/alerts" },
       { label: "Activity", href: "/admin/activity" },
     ],
@@ -102,25 +102,6 @@ const NAV: NavSection[] = [
     ),
     items: [
       { label: "Analytics", href: "/admin/analytics" },
-      { label: "SEO", href: "/admin/seo" },
-      { label: "Memberships", href: "/admin/memberships" },
-      { label: "Social Accounts", href: "/admin/social" },
-    ],
-  },
-  {
-    key: "commerce",
-    label: "COMMERCE",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M3 3h1.5l1.8 7h6.2l1.5-5H5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="7.5" cy="12.5" r="1" stroke="currentColor" strokeWidth="1.1" />
-        <circle cx="11.5" cy="12.5" r="1" stroke="currentColor" strokeWidth="1.1" />
-      </svg>
-    ),
-    items: [
-      { label: "Storefront", href: "/admin/storefront" },
-      { label: "Orders", href: "/admin/orders" },
-      { label: "Products", href: "/admin/products" },
     ],
   },
   {
@@ -382,7 +363,7 @@ function NavContent({
   }
 
   return (
-    <nav className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+    <nav aria-label="Label administration" className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
       {NAV.map((section) => {
         const isOpen = !collapsed[section.key];
         const hasActive = isSectionActive(pathname, section);
@@ -392,22 +373,23 @@ function NavContent({
             {/* Section header */}
             <button
               onClick={() => toggleSection(section.key)}
+              aria-expanded={compact ? undefined : isOpen}
               className={`w-full flex items-center justify-between transition-colors duration-150 ${
                 compact ? "px-0 py-2.5 justify-center" : "px-4 py-2"
-              } ${hasActive ? "text-white/50" : "text-white/20 hover:text-white/40"}`}
+              } ${hasActive ? "text-[var(--sumg-gold)]" : "text-[var(--sumg-muted)] hover:text-white"}`}
               title={compact ? section.label : undefined}
             >
               {compact ? (
-                <span className={`mx-auto ${hasActive ? "text-violet-400" : ""}`}>
+                <span className={`mx-auto ${hasActive ? "text-[var(--sumg-gold)]" : ""}`}>
                   {section.icon}
                 </span>
               ) : (
                 <>
                   <div className="flex items-center gap-2">
-                    <span className={hasActive ? "text-violet-400/70" : "text-white/20"}>
+                    <span className={hasActive ? "text-[var(--sumg-gold)]" : "text-white/20"}>
                       {section.icon}
                     </span>
-                    <span className="text-[9px] tracking-[0.22em] uppercase font-semibold">
+                    <span className="text-[11px] tracking-[.12em] uppercase font-semibold">
                       {section.label}
                     </span>
                   </div>
@@ -426,10 +408,11 @@ function NavContent({
                       key={item.href}
                       href={item.href}
                       onClick={onNavClick}
-                      className={`flex items-center pl-10 pr-4 py-[7px] text-[12px] tracking-[0.03em] transition-colors duration-150 border-l-2 ${
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center min-h-11 pl-8 pr-3 text-sm tracking-normal transition-colors duration-150 border-l-2 ${
                         active
-                          ? "text-white bg-white/[0.06] border-violet-500/70"
-                          : "text-white/45 hover:text-white/80 hover:bg-white/[0.03] border-transparent"
+                          ? "text-[var(--sumg-ink)] bg-[var(--sumg-active)] border-[var(--sumg-gold)]"
+                          : "text-[var(--sumg-muted)] hover:text-white hover:bg-white/[0.06] border-transparent"
                       }`}
                     >
                       {item.label}
@@ -574,7 +557,7 @@ export function AdminSidebar() {
           {/* Search trigger (mobile) */}
           <button
             onClick={() => setPaletteOpen(true)}
-            className="p-2 text-white/40 hover:text-white transition"
+            className="sumg-site-focus grid min-h-11 min-w-11 place-items-center text-[var(--sumg-muted)] hover:text-white"
             aria-label="Open command palette"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -585,7 +568,7 @@ export function AdminSidebar() {
           {/* Hamburger */}
           <button
             onClick={() => setDrawerOpen(true)}
-            className="flex flex-col gap-1.5 p-2 text-white/50 hover:text-white transition"
+            className="sumg-site-focus flex min-h-11 min-w-11 flex-col items-center justify-center gap-1.5 text-[var(--sumg-muted)] hover:text-white"
             aria-label="Open navigation"
           >
             <span className="block w-5 h-px bg-current" />

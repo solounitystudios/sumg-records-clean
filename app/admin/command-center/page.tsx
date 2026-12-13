@@ -66,8 +66,8 @@ export default async function CommandCenterPage() {
   const {counts,checked,latestImport}=await countOps();
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 md:px-10">
-      <header className="border-l-4 border-[#e2bb75] bg-[#201912] p-5 md:p-9">
-        <p className="font-mono text-xs uppercase tracking-widest text-[#edc78d]">SUMG Records / Executive operations</p>
+      <header className="sumg-ops-mast p-5 md:p-9">
+        <p className="sumg-ops-kicker">SUMG Records / Executive operations</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">Command Center</h1>
         <p className="mt-4 max-w-xl text-white/80">Only claim what the source can prove. Catalog records and reported performance stay separate.</p>
       </header>
@@ -78,7 +78,7 @@ export default async function CommandCenterPage() {
           ["Active roster",review,"CMS status and public listings are not equivalent.","/admin/artists"],
           ["Distributor releases",review,"CMS published is not a delivery receipt.","/admin/releases"],
         ].map(([label,state,note,link])=>
-          <Link key={label} href={link} className="block rounded border border-white/20 p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#edc78d]">
+          <Link key={label} href={link} className="sumg-ops-panel sumg-site-focus block p-5">
             <div className="text-sm text-white/80">{label}</div><div className="my-2 text-xl font-semibold text-[#fae3bd]">{state}</div><div className="text-sm text-white/75">{note}</div>
           </Link>
         )}
@@ -86,15 +86,15 @@ export default async function CommandCenterPage() {
       <section className="mt-10" aria-labelledby="operations-navigation">
         <h2 id="operations-navigation" className="text-2xl font-semibold">Open an existing workspace</h2>
         <nav aria-label="Label workspaces" className="mt-4 flex flex-wrap gap-2">
-          {nav.map(([text,href])=><Link key={href} className="inline-flex min-h-11 items-center border border-white/25 px-3 text-sm text-white/90 hover:bg-white/10" href={href}>{text}</Link>)}
+          {nav.map(([text,href])=><Link key={href} className="sumg-ops-panel sumg-site-focus inline-flex min-h-11 items-center px-3 text-sm hover:bg-white/10" href={href}>{text}</Link>)}
         </nav>
       </section>
       <section id="data-health" className="mt-12 scroll-mt-20" aria-labelledby="data-health-title">
-        <p className="font-mono text-xs uppercase tracking-widest text-[#edc78d]">Source coverage / private</p>
+        <p className="sumg-ops-kicker">Source coverage / private</p>
         <h2 id="data-health-title" className="mt-2 text-3xl font-semibold">Data Health</h2>
         <p className="mt-3 max-w-prose text-white/80">Legacy royalty rows are preserved but not used in totals. A stored number or configured account link is not statement proof. Reporting period and last successful financial refresh are unavailable.</p>
         <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-          {feeds.map(([label,status,reason,link])=><div className="rounded border border-white/15 p-4" key={label}>
+          {feeds.map(([label,status,reason,link])=><div className="sumg-ops-panel p-4" key={label}>
             <dt className="font-semibold"><Link className="underline underline-offset-4" href={link}>{label}</Link></dt>
             <dd className="mt-1 font-semibold text-[#fae3bd]">{status}</dd><dd className="mt-2 text-sm text-white/75">{reason}</dd>
           </div>)}

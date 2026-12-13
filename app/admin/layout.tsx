@@ -5,7 +5,7 @@ import { AdminPlayerShell } from "./AdminPlayerShell"
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin()
   return (
-    <div className="min-h-screen bg-[#06070a] text-white flex">
+    <div className="sumg-admin-shell min-h-screen flex">
       <AdminSidebar />
       <AdminPlayerShell>{children}</AdminPlayerShell>
     </div>

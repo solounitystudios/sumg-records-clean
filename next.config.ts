@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const headers = [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ];
+    return ["/login", "/reset-password", "/auth/:path*", "/admin/:path*", "/dashboard/:path*"]
+      .map(source => ({ source, headers }));
+  },
   async redirects() {
     return [
       {source:"/artists/mar-rick",destination:"/artists/marrick",permanent:true},
