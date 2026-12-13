@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { getReleases, getArtistReleases } from "@/lib/db/releases"
-import { formatStreams } from "@/lib/data"
 import { requireAuth, isExecutiveRole } from "@/lib/auth"
 
 export const metadata = { title: "Releases — Artist Dashboard" }
@@ -82,7 +81,7 @@ export default async function DashboardReleasesPage() {
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                   <div className="rounded-xl border border-white/8 bg-white/3 px-3 py-2.5">
                     <div className="text-xs text-white/30 uppercase tracking-[0.12em] mb-0.5">Streams</div>
-                    <div className="font-medium">{release.status === "published" ? formatStreams(release.streams) : "—"}</div>
+                    <div className="font-medium">Awaiting import</div>
                   </div>
                   <div className="rounded-xl border border-white/8 bg-white/3 px-3 py-2.5">
                     <div className="text-xs text-white/30 uppercase tracking-[0.12em] mb-0.5">Tracks</div>
@@ -93,23 +92,6 @@ export default async function DashboardReleasesPage() {
                     <div className="font-medium">{release.platforms.length > 0 ? release.platforms.length : "—"}</div>
                   </div>
                 </div>
-
-                {release.status === "published" && release.tracks.length > 0 && (
-                  <div className="mt-4">
-                    <div className="text-xs text-white/35 uppercase tracking-[0.15em] mb-2">Top Track</div>
-                    {(() => {
-                      const top = [...release.tracks].sort((a, b) => b.streams - a.streams)[0]
-                      return (
-                        <div className="flex items-center gap-3 text-sm">
-                          <span className="text-white/25">{String(top.number).padStart(2, "0")}</span>
-                          <span className="flex-1 text-white/70">{top.title}</span>
-                          <span className="text-white/40">{top.duration}</span>
-                          <span className="text-white/60">{formatStreams(top.streams)}</span>
-                        </div>
-                      )
-                    })()}
-                  </div>
-                )}
 
                 {release.platforms.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">

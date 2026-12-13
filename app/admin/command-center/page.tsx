@@ -1,247 +1,113 @@
-import Link from "next/link"
-import { Suspense } from "react"
-import { supabase } from "@/lib/db/supabase"
-import { requireAdmin } from "@/lib/auth"
-import { formatStreams } from "@/lib/data"
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
+import { supabase } from "@/lib/db/supabase";
+import { exactCount, showCount } from "@/lib/catalog/metric-evidence";
 
-export const dynamic = "force-dynamic"
-export const metadata = { title: "Command Center — SUMG Admin" }
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Command Center — SUMG Admin" };
+const review = "Requires reconciliation";
+const waiting = "Awaiting import";
+const unverified = "Connection unverified";
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-async function getLiveDashboardData() {
-  await requireAdmin()
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const todayIso = today.toISOString()
-  const nowIso = new Date().toISOString()
-
-  const [
-    artistsRes,
-    releasesRes,
-    songsRes,
-    streamsRes,
-    ytTodayRes,
-    ytFailedRes,
-    ytQueueRes,
-    inboxPendingRes,
-    importLogsRes,
-    financeRes,
-    alertSongsRes,
-    alertReleasesRes,
-  ] = await Promise.all([
-    supabase.from("artists").select("id, name, slug, status").neq("status", "archived"),
-    supabase.from("releases").select("id, title, slug, status, artist_name, updated_at").order("updated_at", { ascending: false }).limit(5),
-    supabase.from("songs").select("id", { count: "exact", head: true }),
-    supabase.from("songs").select("streams").not("streams", "is", null),
-    supabase.from("yt_upload_jobs").select("id", { count: "exact", head: true }).eq("status", "uploaded").gte("uploaded_at", todayIso),
-    supabase.from("yt_upload_jobs").select("id", { count: "exact", head: true }).eq("status", "failed"),
-    supabase.from("yt_upload_jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "scheduled", "needs_render", "needs_asset"]),
-    supabase.from("audio_inbox").select("id", { count: "exact", head: true }).in("status", ["new_asset", "needs_review", "needs_metadata", "needs_thumbnail", "needs_render"]),
-    supabase.from("import_logs").select("id, import_type, filename, imported_at, total_rows, updated_rows").order("imported_at", { ascending: false }).limit(5),
-    supabase.from("finance_transactions").select("type, amount").gte("transaction_date", today.toISOString().slice(0, 7) + "-01"),
-    supabase.from("songs").select("id", { count: "exact", head: true }).or("isrc.is.null,audio_url.is.null"),
-    supabase.from("releases").select("id", { count: "exact", head: true }).eq("status", "draft"),
-  ])
-
-  const totalStreams = (streamsRes.data ?? []).reduce((s, r) => s + (r.streams ?? 0), 0)
-  const monthlyIncome  = (financeRes.data ?? []).filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount), 0)
-  const monthlyExpense = (financeRes.data ?? []).filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0)
-
-  return {
-    artists:         artistsRes.data ?? [],
-    recentReleases:  releasesRes.data ?? [],
-    totalSongs:      songsRes.count ?? 0,
-    totalStreams,
-    ytUploadedToday: ytTodayRes.count ?? 0,
-    ytFailed:        ytFailedRes.count ?? 0,
-    ytQueue:         ytQueueRes.count ?? 0,
-    inboxPending:    inboxPendingRes.count ?? 0,
-    importLogs:      importLogsRes.data ?? [],
-    monthlyIncome,
-    monthlyExpense,
-    catalogAlerts:   alertSongsRes.count ?? 0,
-    draftReleases:   alertReleasesRes.count ?? 0,
+async function countOps() {
+  await requireAdmin();
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { counts: Array<number | null>(9).fill(null), checked: null, latestImport: null };
   }
+  const queries = [
+    supabase.from("artists").select("id", { head: true, count: "exact" }).eq("status", "active"),
+    supabase.from("artists").select("id", { head: true, count: "exact" }).eq("status", "archived"),
+    supabase.from("releases").select("id", { head: true, count: "exact" }),
+    supabase.from("releases").select("id", { head: true, count: "exact" }).eq("status", "published"),
+    supabase.from("releases").select("id", { head: true, count: "exact" }).eq("status", "draft"),
+    supabase.from("releases").select("id", { head: true, count: "exact" }).eq("status", "scheduled"),
+    supabase.from("songs").select("id", { head: true, count: "exact" }),
+    supabase.from("yt_upload_jobs").select("id", { head: true, count: "exact" }).in("status", ["pending","scheduled","needs_render","needs_asset"]),
+    supabase.from("audio_inbox").select("id", { head: true, count: "exact" }).in("status", ["new_asset","needs_review","needs_metadata","needs_thumbnail","needs_render"]),
+  ];
+  const results = await Promise.allSettled(queries);
+  const ledger = await Promise.resolve(supabase.from("import_logs").select("imported_at,import_type").order("imported_at", {ascending:false}).limit(1).maybeSingle()).catch(() => null);
+  const counts = results.map(r => exactCount(r.status === "fulfilled" ? r.value : null));
+  const candidate = !ledger?.error ? ledger?.data : null;
+  const latestImport = candidate && typeof candidate.imported_at === "string" && Number.isFinite(Date.parse(candidate.imported_at)) ?
+    candidate.imported_at : null;
+  return { counts, checked: counts.some(n => n !== null) ? new Date().toISOString() : null, latestImport };
 }
+const ops = [
+  ["Artist rows marked active", "/admin/artists?status=active"],
+  ["Artist rows marked archived", "/admin/artists?status=archived"],
+  ["Release rows", "/admin/releases"],
+  ["Release rows marked published", "/admin/releases?status=published"],
+  ["Release rows marked draft", "/admin/releases?status=draft"],
+  ["Release rows marked scheduled", "/admin/releases?status=scheduled"],
+  ["Song rows", "/admin/songs"],
+  ["Queued YouTube job records", "/admin/youtube/queue"],
+  ["Audio Inbox items pending review", "/admin/youtube/inbox"],
+] as const;
 
-// ─── Components ───────────────────────────────────────────────────────────────
-
-function StatCard({
-  label,
-  value,
-  sub,
-  href,
-  accent = "border-l-white/20",
-  valueColor,
-}: {
-  label: string
-  value: string | number
-  sub?: string
-  href?: string
-  accent?: string
-  valueColor?: string
-}) {
-  const inner = (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0c10] p-5 transition-all duration-150 ${href ? "hover:border-white/15 hover:bg-white/[0.03]" : ""}`}>
-      <div className={`absolute inset-y-0 left-0 w-[2px] rounded-l-2xl ${accent}`} />
-      <div className="text-[9px] uppercase tracking-[0.25em] text-white/30 mb-2 font-mono">{label}</div>
-      <div className={`text-2xl font-semibold tabular-nums font-mono ${valueColor ?? "text-white/80"}`}>{value}</div>
-      {sub && <div className="text-[9px] text-white/25 mt-1 font-mono">{sub}</div>}
-    </div>
-  )
-  if (href) return <Link href={href}>{inner}</Link>
-  return inner
-}
-
-function AlertBadge({ count, label, href, color }: { count: number; label: string; href: string; color: string }) {
-  if (count === 0) return null
-  return (
-    <Link
-      href={href}
-      className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all duration-150 ${color}`}
-    >
-      <div className="flex items-center gap-2.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-        <span className="text-xs font-mono">{label}</span>
-      </div>
-      <span className="text-xs font-mono font-semibold tabular-nums">{count}</span>
-    </Link>
-  )
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
+const feeds = [
+  ["DistroKid Bank", waiting, "Official Bank detail CSV. Separate report date, sales month, units, earnings and withdrawals.", "/admin/imports"],
+  ["DistroKid catalogue", review, "ISRC and UPC reconciliation is separate from earnings and publishing.", "/admin/releases"],
+  ["BMI / Songtrust / SoundExchange", waiting, "Use source statements; catalogue matches do not prove royalties or agreed splits.", "/admin/rights"],
+  ["Spotify / Apple / Amazon artist analytics", waiting, "Profile links do not verify artist analytics authorization or reporting coverage.", "/admin/analytics"],
+  ["YouTube reporting", unverified, "An upload entry or account link does not establish channel analytics or monetization.", "/admin/youtube/command"],
+  ["Facebook / Instagram / TikTok / X", unverified, "Require the correct account and approved reporting access. No mixing artist and label audiences.", "/admin/integrations/social"],
+  ["Shopify / Stripe", unverified, "No verified sales or payment statement displayed here. Separate orders, payouts, fees and refunds.", "/admin/integrations/payments"],
+  ["Site analytics / Live365", unverified, "Listen links, test events and ad impressions are not streams or earnings.", "/admin/analytics"],
+] as const;
+const nav = [
+ ["Assets and artwork","/admin/assets"],["Audio Inbox","/admin/youtube/inbox"],["Thumbnail Studio","/admin/youtube/thumbnail-studio"],
+ ["Upload Queue","/admin/youtube/queue"],["Publishing Calendar","/admin/youtube/schedule"],["Catalog checks","/admin/intelligence"],
+ ["Releases","/admin/releases"],["Royalties","/admin/royalties"],["Financial ledger","/admin/finance"],["Activity log","/admin/activity"],
+ ["Integration settings","/admin/integrations/music"],["Data Health","#data-health"]
+] as const;
 
 export default async function CommandCenterPage() {
-  const d = await getLiveDashboardData()
-
-  const activeArtists    = d.artists.filter((a) => !a.status || a.status === "active")
-  const netThisMonth     = d.monthlyIncome - d.monthlyExpense
-  const hasAlerts        = d.ytFailed > 0 || d.catalogAlerts > 0 || d.draftReleases > 0
-  const nowStr           = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })
-
+  const {counts,checked,latestImport}=await countOps();
   return (
-    <main className="px-6 py-10 md:px-10">
-      {/* Header */}
-      <div className="mb-10 flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.35em] text-white/25 mb-2 font-mono">Admin</p>
-          <h1 className="text-3xl font-semibold tracking-tight">Command Center</h1>
-          <p className="mt-2 text-sm text-white/40 font-mono">
-            <span className="text-emerald-400/70">● LIVE</span>
-            <span className="text-white/20 ml-3">{nowStr}</span>
-          </p>
-        </div>
-        <div className="flex gap-2.5 flex-wrap">
-          <Link href="/admin/alerts" className="rounded-full border border-white/15 px-4 py-2 text-xs font-mono text-white/50 hover:border-white/30 hover:text-white/80 transition-all duration-150">
-            Alerts {hasAlerts && <span className="ml-1 text-amber-400">⚑</span>}
-          </Link>
-          <Link href="/admin/activity" className="rounded-full border border-white/15 px-4 py-2 text-xs font-mono text-white/50 hover:border-white/30 hover:text-white/80 transition-all duration-150">
-            Activity Log
-          </Link>
-        </div>
-      </div>
-
-      {/* Primary KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatCard label="Active Artists" value={activeArtists.length} href="/admin/artists" accent="border-l-emerald-500/50" />
-        <StatCard label="Total Songs"    value={d.totalSongs}         href="/admin/songs"   accent="border-l-sky-500/40" />
-        <StatCard label="Total Streams"  value={formatStreams(d.totalStreams)} href="/admin/imports" accent="border-l-purple-500/40" />
-        <StatCard label="Net This Month" value={`$${netThisMonth.toLocaleString()}`} href="/admin/finance" accent={netThisMonth >= 0 ? "border-l-emerald-500/50" : "border-l-red-500/40"} valueColor={netThisMonth >= 0 ? "text-emerald-400" : "text-red-400"} />
-      </div>
-
-      {/* Operations row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-        <StatCard label="YT Uploaded Today" value={d.ytUploadedToday} href="/admin/youtube/jobs?status=uploaded" accent="border-l-red-500/40" />
-        <StatCard label="YT Queue"          value={d.ytQueue}          href="/admin/youtube/queue"                accent="border-l-amber-500/40" />
-        <StatCard label="Audio Inbox"       value={d.inboxPending}     href="/admin/youtube/inbox"               accent="border-l-blue-500/40" sub="pending review" />
-        <StatCard label="YT Failed"         value={d.ytFailed}         href="/admin/youtube/jobs?status=failed"  accent={d.ytFailed > 0 ? "border-l-red-400/70" : "border-l-white/10"} valueColor={d.ytFailed > 0 ? "text-red-400" : undefined} />
-      </div>
-
-      {/* Alerts strip */}
-      {hasAlerts && (
-        <div className="mb-8 space-y-2">
-          <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-mono mb-3">Active Alerts</p>
-          <AlertBadge count={d.ytFailed}      label="YouTube upload failures"    href="/admin/youtube/jobs?status=failed"  color="border-red-500/20 bg-red-500/[0.04] text-red-400/70 hover:border-red-500/40" />
-          <AlertBadge count={d.catalogAlerts} label="Songs missing ISRC / audio" href="/admin/integrity"                   color="border-amber-500/20 bg-amber-500/[0.04] text-amber-400/70 hover:border-amber-500/40" />
-          <AlertBadge count={d.draftReleases} label="Draft releases not published" href="/admin/releases?status=draft"    color="border-blue-500/20 bg-blue-500/[0.04] text-blue-400/70 hover:border-blue-500/40" />
-        </div>
-      )}
-
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Recent releases */}
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0a0c10] p-5">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-mono">Recent Releases</p>
-            <Link href="/admin/releases" className="text-[9px] font-mono text-white/25 hover:text-white/60 transition-colors duration-150">View All →</Link>
-          </div>
-          <div className="space-y-2">
-            {d.recentReleases.map((r) => (
-              <Link
-                key={r.id}
-                href={`/admin/releases/${r.slug}/edit`}
-                className="flex items-center justify-between px-3 py-2 -mx-3 rounded-xl hover:bg-white/[0.04] transition-all duration-150 group"
-              >
-                <div>
-                  <p className="text-xs text-white/70 group-hover:text-white/90 transition-colors duration-150">{r.title}</p>
-                  <p className="text-[10px] text-white/30 font-mono">{r.artist_name}</p>
-                </div>
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
-                  r.status === "published" ? "border-emerald-500/20 text-emerald-400/70 bg-emerald-500/[0.06]" :
-                  r.status === "scheduled" ? "border-amber-500/20 text-amber-400/70" :
-                  "border-white/10 text-white/30"
-                }`}>{r.status}</span>
-              </Link>
-            ))}
-            {d.recentReleases.length === 0 && <p className="text-xs text-white/20 font-mono">No releases yet.</p>}
-          </div>
-        </div>
-
-        {/* Recent imports */}
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0a0c10] p-5">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-[9px] uppercase tracking-[0.25em] text-white/25 font-mono">Recent Imports</p>
-            <Link href="/admin/imports" className="text-[9px] font-mono text-white/25 hover:text-white/60 transition-colors duration-150">Import Data →</Link>
-          </div>
-          {d.importLogs.length > 0 ? (
-            <div className="space-y-2">
-              {d.importLogs.map((log) => (
-                <div key={log.id} className="flex items-center justify-between px-3 py-2 -mx-3">
-                  <div>
-                    <p className="text-xs text-white/60 font-mono">{log.filename}</p>
-                    <p className="text-[9px] text-white/25 font-mono">{new Date(log.imported_at).toLocaleDateString()} · {log.import_type}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-emerald-400/70 font-mono tabular-nums">{log.updated_rows} updated</p>
-                    <p className="text-[9px] text-white/25 font-mono tabular-nums">{log.total_rows} rows</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-white/20 font-mono">No imports yet. <Link href="/admin/imports" className="text-sky-400/50 hover:text-sky-400/80">Import now →</Link></p>
-          )}
-        </div>
-      </div>
-
-      {/* Quick nav */}
-      <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-2">
+    <main className="mx-auto max-w-7xl px-5 py-8 md:px-10">
+      <header className="border-l-4 border-[#e2bb75] bg-[#201912] p-5 md:p-9">
+        <p className="font-mono text-xs uppercase tracking-widest text-[#edc78d]">SUMG Records / Executive operations</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">Command Center</h1>
+        <p className="mt-4 max-w-xl text-white/80">Only claim what the source can prove. Catalog records and reported performance stay separate.</p>
+      </header>
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Content Generator", href: "/admin/content-gen", accent: "hover:border-purple-500/30" },
-          { label: "Revenue",           href: "/admin/revenue",      accent: "hover:border-emerald-500/30" },
-          { label: "Integrity Check",   href: "/admin/integrity",    accent: "hover:border-amber-500/30" },
-          { label: "Import Data",       href: "/admin/imports",      accent: "hover:border-sky-500/30" },
-        ].map(({ label, href, accent }) => (
-          <Link
-            key={href}
-            href={href}
-            className={`rounded-xl border border-white/[0.07] bg-[#0a0c10] px-4 py-3 text-xs font-mono text-white/40 transition-all duration-150 hover:text-white/70 hover:bg-white/[0.03] ${accent}`}
-          >
-            {label} →
+          ["Verified revenue",waiting,"No reconciled source statement yet.","/admin/royalties"],
+          ["Platform streams",waiting,"No verified account or coverage period yet.","/admin/analytics"],
+          ["Active roster",review,"CMS status and public listings are not equivalent.","/admin/artists"],
+          ["Distributor releases",review,"CMS published is not a delivery receipt.","/admin/releases"],
+        ].map(([label,state,note,link])=>
+          <Link key={label} href={link} className="block rounded border border-white/20 p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#edc78d]">
+            <div className="text-sm text-white/80">{label}</div><div className="my-2 text-xl font-semibold text-[#fae3bd]">{state}</div><div className="text-sm text-white/75">{note}</div>
           </Link>
-        ))}
+        )}
       </div>
+      <section className="mt-10" aria-labelledby="operations-navigation">
+        <h2 id="operations-navigation" className="text-2xl font-semibold">Open an existing workspace</h2>
+        <nav aria-label="Label workspaces" className="mt-4 flex flex-wrap gap-2">
+          {nav.map(([text,href])=><Link key={href} className="inline-flex min-h-11 items-center border border-white/25 px-3 text-sm text-white/90 hover:bg-white/10" href={href}>{text}</Link>)}
+        </nav>
+      </section>
+      <section id="data-health" className="mt-12 scroll-mt-20" aria-labelledby="data-health-title">
+        <p className="font-mono text-xs uppercase tracking-widest text-[#edc78d]">Source coverage / private</p>
+        <h2 id="data-health-title" className="mt-2 text-3xl font-semibold">Data Health</h2>
+        <p className="mt-3 max-w-prose text-white/80">Legacy royalty rows are preserved but not used in totals. A stored number or configured account link is not statement proof. Reporting period and last successful financial refresh are unavailable.</p>
+        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+          {feeds.map(([label,status,reason,link])=><div className="rounded border border-white/15 p-4" key={label}>
+            <dt className="font-semibold"><Link className="underline underline-offset-4" href={link}>{label}</Link></dt>
+            <dd className="mt-1 font-semibold text-[#fae3bd]">{status}</dd><dd className="mt-2 text-sm text-white/75">{reason}</dd>
+          </div>)}
+        </dl>
+        <details className="mt-6 rounded border border-white/25 p-4">
+          <summary className="cursor-pointer font-semibold">Internal database counts for reconciliation</summary>
+          <p className="mt-2 text-sm text-white/80">Source: SUMG Supabase operational tables. Snapshot only. No distributor certification, audience measurement, or external activity is implied.</p>
+          <p className="mt-1 text-sm text-white/70">Successful count read (UTC): {checked ? <time dateTime={checked}>{checked}</time> : "Unavailable"}. Latest recorded intake log: {latestImport ? <time dateTime={latestImport}>{latestImport}</time> : "Unavailable"}. An intake log is not a verified statement.</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {ops.map(([label,link],i)=><li key={label} className="flex justify-between gap-3 border-b border-white/15 py-2 text-sm"><Link className="underline underline-offset-4" href={link}>{label}</Link><span>{showCount(counts[i])}</span></li>)}
+          </ul>
+        </details>
+      </section>
     </main>
-  )
+  );
 }

@@ -134,6 +134,10 @@ export async function processDistroImport(formData: FormData): Promise<ImportRes
   const parsed = parseCSVText(text)
   if (parsed.headers.length === 0) return errorResult("distro", "Could not parse CSV headers.")
 
+  if (parsed.headers.some(h => /^(earnings(?: \(usd\))?|net revenue|reporting date|sale month)$/i.test(h.trim()))) {
+    return errorResult("distro", "Bank earnings reports must use the read-only Bank Detail preview above. No catalog changes were made.")
+  }
+
   const rows = parseDistroRows(parsed.headers, parsed.rows)
   if (rows.length === 0) return errorResult("distro", "No valid rows found.")
 

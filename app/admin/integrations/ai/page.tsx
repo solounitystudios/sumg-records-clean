@@ -34,7 +34,7 @@ export default async function AIIntegrationsPage() {
       name: "Anthropic (Claude)",
       connected: anthropicConnected,
       detail: anthropicConnected
-        ? "Claude API connected. Used for lyric analysis, persona profiling, and admin copilots."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set ANTHROPIC_API_KEY to enable Claude-powered features.",
       envKeys: ["ANTHROPIC_API_KEY"],
       manageHref: "https://console.anthropic.com",
@@ -45,7 +45,7 @@ export default async function AIIntegrationsPage() {
       name: "OpenAI",
       connected: openaiConnected,
       detail: openaiConnected
-        ? "OpenAI API connected. Used for thumbnail enhancement, embeddings, and metadata enrichment."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set OPENAI_API_KEY to enable OpenAI-powered features.",
       envKeys: ["OPENAI_API_KEY"],
       manageHref: "https://platform.openai.com",
@@ -56,7 +56,7 @@ export default async function AIIntegrationsPage() {
       name: "Replicate",
       connected: replicateConnected,
       detail: replicateConnected
-        ? "Replicate connected. Used for image generation models (SDXL, Flux) and stem separation."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set REPLICATE_API_TOKEN to enable image generation pipelines.",
       envKeys: ["REPLICATE_API_TOKEN"],
       manageHref: "https://replicate.com/account/api-tokens",
@@ -67,7 +67,7 @@ export default async function AIIntegrationsPage() {
       name: "ElevenLabs",
       connected: elevenConnected,
       detail: elevenConnected
-        ? "ElevenLabs connected. Used for voice cloning, TTS, and audio cleanup."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set ELEVENLABS_API_KEY to enable voice synthesis features.",
       envKeys: ["ELEVENLABS_API_KEY"],
       manageHref: "https://elevenlabs.io/app/settings/api-keys",
@@ -85,7 +85,7 @@ export default async function AIIntegrationsPage() {
           <p className="text-[10px] uppercase tracking-[0.35em] text-white/25 mb-2 font-mono">Admin / Integrations</p>
           <h1 className="text-3xl font-semibold tracking-tight">AI Providers</h1>
           <p className="mt-2 text-sm text-white/40">
-            {connectedCount} of {integrations.length} connected · LLMs, image generation, and voice synthesis.
+            {connectedCount} of {integrations.length} configured, not verified · LLMs, image generation, and voice synthesis.
           </p>
         </div>
         <Link href="/admin/settings" className="text-xs font-mono text-white/30 hover:text-white/60 transition-colors duration-150">← Settings</Link>
@@ -96,10 +96,10 @@ export default async function AIIntegrationsPage() {
           <div key={i.name} className="rounded-2xl border border-white/10 bg-[#0d1016] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <StatusDot ok={i.connected} />
+                <StatusDot ok={false} />
                 <h2 className="text-sm font-medium text-white/85">{i.name}</h2>
-                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-emerald-400/70" : "text-white/25"}`}>
-                  {i.connected ? "connected" : "not configured"}
+                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-amber-200/80" : "text-white/25"}`}>
+                  {i.connected ? "Configured · unverified" : "Not configured here"}
                 </span>
               </div>
               {i.manageHref && (

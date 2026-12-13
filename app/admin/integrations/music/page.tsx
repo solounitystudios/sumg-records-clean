@@ -34,7 +34,7 @@ export default async function MusicIntegrationsPage() {
       name: "Spotify",
       connected: spotifyConnected,
       detail: spotifyConnected
-        ? "Client Credentials flow active. Artist data, top tracks, and audio features available."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to enable artist metrics.",
       envKeys: ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET"],
       manageHref: "https://developer.spotify.com/dashboard",
@@ -46,7 +46,7 @@ export default async function MusicIntegrationsPage() {
       name: "Apple Music",
       connected: appleConnected,
       detail: appleConnected
-        ? "MusicKit JWT signing configured. Catalog and chart data available."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set APPLE_MUSIC_TEAM_ID, APPLE_MUSIC_KEY_ID, and APPLE_MUSIC_PRIVATE_KEY for catalog access.",
       envKeys: ["APPLE_MUSIC_TEAM_ID", "APPLE_MUSIC_KEY_ID", "APPLE_MUSIC_PRIVATE_KEY"],
       manageHref: "https://developer.apple.com/account/resources/authkeys/list",
@@ -58,7 +58,7 @@ export default async function MusicIntegrationsPage() {
       name: "YouTube",
       connected: youtubeConnected,
       detail: youtubeConnected
-        ? "OAuth client configured. Channel uploads, metadata, and analytics available."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, then connect channels via OAuth.",
       envKeys: ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"],
       manageHref: "https://console.cloud.google.com/apis/credentials",
@@ -76,14 +76,14 @@ export default async function MusicIntegrationsPage() {
     {
       name: "BMI",
       connected: false,
-      detail: "No public API. Composer credits and royalty statements imported via CSV.",
+      detail: "No public API. Catalogue exports can be reviewed; royalty statement ingestion is not verified.",
       internalHref: "/admin/imports",
       internalLabel: "Open Imports",
     },
     {
       name: "SoundExchange",
       connected: false,
-      detail: "No public API. Performance royalties imported via CSV.",
+      detail: "No public API. Statement importer is not connected.",
       internalHref: "/admin/imports",
       internalLabel: "Open Imports",
     },
@@ -98,7 +98,7 @@ export default async function MusicIntegrationsPage() {
           <p className="text-[10px] uppercase tracking-[0.35em] text-white/25 mb-2 font-mono">Admin / Integrations</p>
           <h1 className="text-3xl font-semibold tracking-tight">Music Platforms</h1>
           <p className="mt-2 text-sm text-white/40">
-            {connectedCount} of {integrations.length} connected · Streaming, distribution, and rights organizations.
+            {connectedCount} of {integrations.length} configured, not verified · Streaming, distribution, and rights organizations.
           </p>
         </div>
         <Link href="/admin/settings" className="text-xs font-mono text-white/30 hover:text-white/60 transition-colors duration-150">← Settings</Link>
@@ -109,10 +109,10 @@ export default async function MusicIntegrationsPage() {
           <div key={i.name} className="rounded-2xl border border-white/10 bg-[#0d1016] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <StatusDot ok={i.connected} />
+                <StatusDot ok={false} />
                 <h2 className="text-sm font-medium text-white/85">{i.name}</h2>
-                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-emerald-400/70" : "text-white/25"}`}>
-                  {i.connected ? "connected" : "not configured"}
+                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-amber-200/80" : "text-white/25"}`}>
+                  {i.connected ? "Configured · unverified" : "Not configured here"}
                 </span>
               </div>
               {i.manageHref && (

@@ -20,34 +20,18 @@ function fmt(amount: number, currency: string) {
 export default async function FinancePage() {
   const transactions = await getTransactions()
 
-  const income  = transactions.filter((t) => t.type === "income")
-  const expense = transactions.filter((t) => t.type === "expense")
-  const totalIn  = income.reduce((s, t) => s + Number(t.amount), 0)
-  const totalOut = expense.reduce((s, t) => s + Number(t.amount), 0)
-  const net = totalIn - totalOut
-
   return (
     <main className="px-6 py-10 md:px-10">
       <div className="mb-10">
         <p className="text-xs uppercase tracking-[0.35em] text-white/35 mb-2">Admin</p>
         <h1 className="text-3xl font-semibold">Finance</h1>
-        <p className="mt-2 text-sm text-white/50">Income, expenses, and label cash flow.</p>
+        <p className="mt-2 text-sm text-white/50">Manual ledger entries. Entry currency is preserved; this is not reconciled cash flow.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4 mb-10">
-        {[
-          { label: "Total Income",   value: fmt(totalIn, "USD"),  color: "text-emerald-400" },
-          { label: "Total Expenses", value: fmt(totalOut, "USD"), color: "text-red-400" },
-          { label: "Net Balance",    value: fmt(net, "USD"),      color: net >= 0 ? "text-emerald-400" : "text-red-400" },
-          { label: "Transactions",   value: String(transactions.length), color: "text-white" },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-            <div className="text-xs uppercase tracking-[0.2em] text-white/35 mb-2">{label}</div>
-            <div className={`text-2xl font-semibold ${color}`}>{value}</div>
-          </div>
-        ))}
-      </div>
-
+      <section className="mb-8 rounded-xl border border-amber-200/25 p-5">
+        <h2 className="font-semibold text-amber-100">Reconciliation required</h2>
+        <p className="mt-2 text-sm text-white/75">No income, expense or net total is shown. Manual rows are unverified and may use different currencies.</p>
+      </section>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div>
           {transactions.length === 0 ? (

@@ -71,8 +71,8 @@ async function LinkedArtistCard({ artist }: { artist: Artist & { spotifyId: stri
     getArtistSpotifySnapshots(artist.slug).catch(() => []),
   ]);
 
-  const followers   = spotifyData?.followers.total ?? 0;
-  const popularity  = spotifyData?.popularity ?? 0;
+  const followers   = spotifyData?.followers.total ?? null;
+  const popularity  = spotifyData?.popularity ?? null;
   const genres      = spotifyData?.genres ?? [];
   const spotifyUrl  = spotifyData?.external_urls.spotify;
   const image       = spotifyData ? pickSpotifyImage(spotifyData.images, 300) : undefined;
@@ -119,7 +119,7 @@ async function LinkedArtistCard({ artist }: { artist: Artist & { spotifyId: stri
                   <div>
                     <div className="text-[9px] text-white/25 font-mono uppercase tracking-wider mb-0.5">Followers</div>
                     <div className="text-sm font-semibold font-mono tabular-nums text-white/80">
-                      {formatFollowers(followers)}
+                      {followers === null ? "Unavailable" : formatFollowers(followers)}
                     </div>
                   </div>
                   <div>
@@ -132,7 +132,7 @@ async function LinkedArtistCard({ artist }: { artist: Artist & { spotifyId: stri
                         />
                       </div>
                       <span className="text-xs font-semibold font-mono tabular-nums text-white/60">
-                        {popularity}<span className="text-white/20">/100</span>
+                        {popularity === null ? "Unavailable" : `${popularity}/100`}
                       </span>
                     </div>
                   </div>
@@ -140,12 +140,6 @@ async function LinkedArtistCard({ artist }: { artist: Artist & { spotifyId: stri
                     <div>
                       <div className="text-[9px] text-white/25 font-mono uppercase tracking-wider mb-0.5">Genre</div>
                       <div className="text-xs text-white/40 capitalize">{genres[0]}</div>
-                    </div>
-                  )}
-                  {artist.monthlyListeners > 0 && (
-                    <div>
-                      <div className="text-[9px] text-white/25 font-mono uppercase tracking-wider mb-0.5">Monthly</div>
-                      <div className="text-xs font-mono tabular-nums text-white/50">{formatFollowers(artist.monthlyListeners)}</div>
                     </div>
                   )}
                   {trend !== null && (

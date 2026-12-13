@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { getReleases } from "@/lib/db/releases"
-import { formatStreams } from "@/lib/data"
 import { archiveRelease, restoreRelease } from "@/app/actions/releases"
 import { BackfillCoverArtButton } from "./BackfillCoverArtButton"
 import { BulkSpotifyManager } from "./BulkSpotifyManager"
@@ -39,7 +38,6 @@ export default async function ReleasesAdminPage({
     archived:  allReleases.filter((r) => r.status === "archived"),
   }
 
-  const totalPublishedStreams = byStatus.published.reduce((s, r) => s + r.streams, 0)
 
   // Catalog-wide coverage summary for the bulk-management panel.
   const bulkSummary = allReleases.map((r) => ({
@@ -117,14 +115,14 @@ export default async function ReleasesAdminPage({
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <div className="text-[9px] uppercase tracking-[0.25em] text-white/25 mb-1 font-mono">Published Catalog Streams</div>
-            <div className="text-2xl font-semibold tabular-nums font-mono">{formatStreams(totalPublishedStreams)}</div>
-            <div className="text-[9px] text-amber-400/50 mt-1 font-mono">⚠ manually set · not synced from DSP</div>
+            <div className="text-2xl font-semibold tabular-nums font-mono">Awaiting import</div>
+            <div className="text-[9px] text-amber-400/50 mt-1 font-mono">No verified DSP report</div>
           </div>
           <Link
             href="/admin/imports"
             className="text-[9px] font-mono uppercase tracking-[0.2em] text-white/25 hover:text-white/60 border border-white/[0.08] hover:border-white/20 px-3 py-2 rounded transition-all duration-150"
           >
-            Import Streams →
+            Review a statement →
           </Link>
         </div>
       </div>
@@ -209,7 +207,7 @@ export default async function ReleasesAdminPage({
                     {[
                       { label: "Release Date", value: release.releaseDate },
                       { label: "Tracks", value: release.tracks.length },
-                      { label: "Streams", value: release.status === "published" ? formatStreams(release.streams) : "—", note: "manual" },
+                      { label: "Streams", value: "Awaiting import", note: "no verified source" },
                       { label: "Platforms", value: release.platforms.length > 0 ? release.platforms.length : "—" },
                     ].map(({ label, value, note }) => (
                       <div key={label}>
@@ -233,9 +231,7 @@ export default async function ReleasesAdminPage({
                             <span className="text-white/20 w-4 text-right font-mono">{track.number}</span>
                             <span className="flex-1 text-white/65">{track.title}</span>
                             <span className="text-white/30 font-mono">{track.duration}</span>
-                            {release.status === "published" && (
-                              <span className="text-white/30 w-12 text-right font-mono tabular-nums">{formatStreams(track.streams)}</span>
-                            )}
+
                           </div>
                         ))}
                       </div>

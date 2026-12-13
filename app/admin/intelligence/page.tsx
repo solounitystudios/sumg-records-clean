@@ -2,9 +2,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { getArtists } from "@/lib/db/artists"
 import { getAllReleasesAdmin } from "@/lib/db/releases"
-import { getRoyalties } from "@/lib/db/royalties"
 import { getAllSongs } from "@/lib/db/songs"
-import { formatStreams, formatRevenue } from "@/lib/data"
 import { validateForRegistration, validateReleaseForDistribution } from "@/lib/cms/validation"
 import { getReleaseReadiness, getReadinessBadge } from "@/lib/cms/readiness"
 import { SpotifyArtistRow } from "@/components/admin/intelligence/SpotifyArtistRow"
@@ -88,10 +86,9 @@ function AlertCard({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function IntelligencePage() {
-  const [artists, cmsReleases, royalties, allSongs] = await Promise.all([
+  const [artists, cmsReleases, allSongs] = await Promise.all([
     getArtists(),
     getAllReleasesAdmin(),
-    getRoyalties(),
     getAllSongs(),
   ])
 
@@ -116,33 +113,6 @@ export default async function IntelligencePage() {
   const totalAlerts =
     songsNoISRC.length + songsNoPRO.length + songsNoCredits.length +
     releasesNoCover.length + releasesNoUPC.length
-
-  // ── Artist leaderboard ────────────────────────────────────────────────
-  const q1 = royalties.filter((r) => r.period === "2026-Q1")
-  const artistLeaderboard = [...artists]
-    .map((a) => {
-      const royaltyRow = q1.find((r) => r.artistSlug === a.slug)
-      return { ...a, q1Revenue: royaltyRow?.revenue ?? 0, q1Streams: royaltyRow?.streams ?? 0 }
-    })
-    .sort((a, b) => b.totalStreams - a.totalStreams)
-
-  // ── Revenue by platform ───────────────────────────────────────────────
-  const platformTotals: Record<string, { streams: number; revenue: number }> = {}
-  q1.forEach((rec) => {
-    rec.platforms.forEach(({ platform, streams, revenue }) => {
-      if (!platformTotals[platform]) platformTotals[platform] = { streams: 0, revenue: 0 }
-      platformTotals[platform].streams += streams
-      platformTotals[platform].revenue += revenue
-    })
-  })
-  const platformList = Object.entries(platformTotals).sort((a, b) => b[1].revenue - a[1].revenue)
-  const totalRevenue  = platformList.reduce((s, [, d]) => s + d.revenue, 0)
-  const maxRevenue    = platformList[0]?.[1].revenue ?? 1
-
-  const q4 = royalties.filter((r) => r.period === "2025-Q4")
-  const q1Total = q1.reduce((s, r) => s + r.revenue, 0)
-  const q4Total = q4.reduce((s, r) => s + r.revenue, 0)
-  const qoqGrowth = q4Total > 0 ? (((q1Total - q4Total) / q4Total) * 100).toFixed(1) : null
 
   // ── Catalog readiness ────────────────────────────────────────────────
   const readinessData = cmsReleases.map((r) => ({
@@ -224,9 +194,9 @@ export default async function IntelligencePage() {
         ))}
       </div>
 
-      {/* ── Money Leak Alerts ── */}
+      {/* ── Catalog documentation gaps ── */}
       <section className="mb-10">
-        <SectionHead title="Money Leak Alerts" src="■ DB computed" srcColor="sky">
+        <SectionHead title="Catalog documentation gaps" src="■ DB computed" srcColor="sky">
           <span className="text-[10px] text-white/25">Issues that cost real royalties</span>
         </SectionHead>
 
@@ -301,90 +271,10 @@ export default async function IntelligencePage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_280px] mb-10">
 
         {/* Artist Leaderboard */}
-        <section>
-          <SectionHead title="Artist Leaderboard" src="■ DB" srcColor="sky" />
-          <div className="rounded-2xl border border-white/10 bg-[#0d1016] overflow-hidden">
-            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 px-5 py-3 border-b border-white/[0.06]">
-              {["Artist", "Streams", "Monthly", "Q1 Rev"].map((h) => (
-                <span key={h} className="text-[9px] uppercase tracking-[0.18em] text-white/25">{h}</span>
-              ))}
-            </div>
-            <div className="divide-y divide-white/[0.04]">
-              {artistLeaderboard.map((a, i) => (
-                <div key={a.slug} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 items-center px-5 py-3.5">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[10px] text-white/20 tabular-nums w-3 shrink-0">{i + 1}</span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{a.name}</p>
-                      <p className="text-xs text-white/30 truncate">{a.genre}</p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-medium tabular-nums text-white/70" title="Manually set — not synced from platform">{formatStreams(a.totalStreams)}</span>
-                  <span className="text-xs tabular-nums text-white/45" title="Manually set — not synced from platform">{formatStreams(a.monthlyListeners)}</span>
-                  <span className={`text-xs tabular-nums font-medium ${a.q1Revenue > 0 ? "text-emerald-400" : "text-white/20"}`}>
-                    {a.q1Revenue > 0 ? formatRevenue(a.q1Revenue) : "—"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Revenue by Platform */}
-        <section>
-          <SectionHead title="Revenue by Source — Q1 2026" src="■ DB" srcColor="sky" />
-          <div className="rounded-2xl border border-white/10 bg-[#0d1016] p-5">
-            {platformList.length === 0 ? (
-              <p className="text-xs text-white/30">No platform data for Q1 2026.</p>
-            ) : (
-              <div className="space-y-4">
-                {platformList.map(([platform, data]) => {
-                  const pct = totalRevenue > 0 ? ((data.revenue / totalRevenue) * 100).toFixed(1) : "0"
-                  return (
-                    <div key={platform}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-white/60 font-medium">{platform}</span>
-                        <span className="text-white/70 tabular-nums">{pct}%</span>
-                      </div>
-                      <div className="w-full bg-white/[0.05] rounded-full h-1.5 mb-1">
-                        <div
-                          className="bg-violet-400 h-1.5 rounded-full"
-                          style={{ width: `${(data.revenue / maxRevenue) * 100}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[10px] text-white/25">
-                        <span>{formatRevenue(data.revenue)}</span>
-                        <span>{formatStreams(data.streams)} streams</span>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-
-            <div className="mt-5 pt-4 border-t border-white/[0.06] space-y-2">
-              {[
-                { period: "Q1 2026", revenue: q1Total },
-                { period: "Q4 2025", revenue: q4Total },
-              ].map(({ period, revenue }) => (
-                <div key={period} className="flex justify-between items-center">
-                  <span className="text-xs text-white/40">{period}</span>
-                  <span className="text-sm font-medium tabular-nums">{formatRevenue(revenue)}</span>
-                </div>
-              ))}
-              {qoqGrowth && (
-                <div className="flex justify-between items-center pt-1 border-t border-white/[0.05]">
-                  <span className="text-xs text-white/30">QoQ</span>
-                  <span className={`text-xs font-medium tabular-nums ${parseFloat(qoqGrowth) >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                    {parseFloat(qoqGrowth) >= 0 ? "+" : ""}{qoqGrowth}%
-                  </span>
-                </div>
-              )}
-              <p className="text-[10px] text-white/20 pt-1 leading-relaxed">
-                Distributed DSP royalties only. Does not include PRO performance royalties or mechanical publishing income.
-              </p>
-            </div>
-          </div>
+        <section className="p-5 border border-white/15 rounded-xl lg:col-span-2">
+          <SectionHead title="Artist performance and statement revenue" src="Awaiting import" srcColor="amber" />
+          <p className="text-sm text-white/75">Leaderboards and quarterly totals are withheld until the source account, time period, currency and measurement coverage are verified.</p>
+          <Link href="/admin/command-center#data-health" className="mt-3 inline-block text-sm underline">Open Data Health</Link>
         </section>
       </div>
 

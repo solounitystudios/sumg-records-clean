@@ -34,7 +34,7 @@ const NAV: NavSection[] = [
     ),
     items: [
       { label: "Command Center", href: "/admin", exact: true },
-      { label: "Live Dashboard", href: "/admin/dashboard" },
+      { label: "Data Health", href: "/admin/command-center#data-health" },
       { label: "Alerts", href: "/admin/alerts" },
       { label: "Activity", href: "/admin/activity" },
     ],

@@ -36,7 +36,7 @@ export default async function PaymentsIntegrationsPage() {
       name: "Shopify",
       connected: shopifyConnected,
       detail: shopifyConnected
-        ? `Storefront connected · ${process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN}. Products, orders, and checkout handled by Shopify.`
+        ? "Store configuration present; product, order and checkout status are not verified here."
         : "Set NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN and a Storefront or Admin token.",
       envKeys: ["NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN", "NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN", "SHOPIFY_ADMIN_ACCESS_TOKEN"],
       manageHref: shopifyConnected ? `https://${process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN}/admin` : "https://shopify.com",
@@ -48,7 +48,7 @@ export default async function PaymentsIntegrationsPage() {
       name: "Stripe",
       connected: stripeConnected,
       detail: stripeConnected
-        ? "Stripe API connected. Memberships and direct payments available."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set STRIPE_SECRET_KEY for memberships, subscriptions, and direct charges.",
       envKeys: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
       manageHref: "https://dashboard.stripe.com",
@@ -58,7 +58,7 @@ export default async function PaymentsIntegrationsPage() {
       name: "PayPal",
       connected: paypalConnected,
       detail: paypalConnected
-        ? "PayPal REST API configured. Optional checkout method for storefront."
+        ? "Configuration present. Account access and successful reporting are not verified here."
         : "Set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET to add PayPal as a checkout option.",
       envKeys: ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET"],
       manageHref: "https://developer.paypal.com/dashboard",
@@ -67,7 +67,7 @@ export default async function PaymentsIntegrationsPage() {
     {
       name: "Bank / ACH",
       connected: false,
-      detail: "Royalty payouts to artists currently handled manually via finance ledger.",
+      detail: "A manual ledger entry does not verify that a payment was made.",
       internalHref: "/admin/finance",
       internalLabel: "Open Finance",
     },
@@ -82,7 +82,7 @@ export default async function PaymentsIntegrationsPage() {
           <p className="text-[10px] uppercase tracking-[0.35em] text-white/25 mb-2 font-mono">Admin / Integrations</p>
           <h1 className="text-3xl font-semibold tracking-tight">Payments</h1>
           <p className="mt-2 text-sm text-white/40">
-            {connectedCount} of {integrations.length} connected · Commerce, memberships, and royalty payouts.
+            {connectedCount} of {integrations.length} configured, not verified · Commerce, memberships, and royalty payouts.
           </p>
         </div>
         <Link href="/admin/settings" className="text-xs font-mono text-white/30 hover:text-white/60 transition-colors duration-150">← Settings</Link>
@@ -93,10 +93,10 @@ export default async function PaymentsIntegrationsPage() {
           <div key={i.name} className="rounded-2xl border border-white/10 bg-[#0d1016] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <StatusDot ok={i.connected} />
+                <StatusDot ok={false} />
                 <h2 className="text-sm font-medium text-white/85">{i.name}</h2>
-                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-emerald-400/70" : "text-white/25"}`}>
-                  {i.connected ? "connected" : "not configured"}
+                <span className={`text-[9px] tracking-[0.15em] uppercase font-mono ${i.connected ? "text-amber-200/80" : "text-white/25"}`}>
+                  {i.connected ? "Configured · unverified" : "Not configured here"}
                 </span>
               </div>
               {i.manageHref && (

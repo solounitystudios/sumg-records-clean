@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth"
 import { getImportLogs } from "@/app/actions/imports"
+import { BankPreview } from "./BankPreview"
 import { ImportClient } from "./ImportClient"
 
 export const metadata = { title: "Imports — SUMG Admin" }
@@ -26,11 +27,12 @@ export default async function ImportsPage() {
       <div className="mb-8">
         <h1 className="text-lg font-semibold tracking-tight">Imports</h1>
         <p className="text-xs text-white/35 mt-1">
-          Import BMI catalog exports, distribution statements, and rights data from CSV/TSV files.
+          Check official Bank Detail exports without saving them. The legacy catalogue tools below may write catalogue and rights metadata. Keep source statements separate.
         </p>
       </div>
 
-      {/* Import UI */}
+      <BankPreview />
+      {/* Catalog tools */}
       <div className="mb-10">
         <ImportClient />
       </div>
