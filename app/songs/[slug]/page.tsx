@@ -1,5 +1,7 @@
 import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { bobSlug } from "@/lib/catalog/verified";
+import { verifiedRecordingLink } from "@/lib/catalog/listening";
+import { OfficialListening } from "@/components/site/OfficialListening";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/site/Navbar";
@@ -54,6 +56,7 @@ export default async function SongPage({ params }: Props) {
   const { slug } = await params;
   const song = await getSongBySlug(slug);
   if (!song) notFound();
+  const officialApple = verifiedRecordingLink(song);
 
   const release = song.releaseSlug ? await getReleaseBySlug(song.releaseSlug) : undefined;
   const releaseTracks = song.releaseSlug
@@ -66,6 +69,9 @@ export default async function SongPage({ params }: Props) {
     slug: pSlug,
     name: allProducers.find((p) => p.slug === pSlug)?.name ?? pSlug,
   }));
+
+  // Do not repeat the verified primary Apple link below the fold; preserve other configured destinations.
+  const otherDSPLinks = officialApple ? { ...song.dspLinks, appleMusic: undefined } : song.dspLinks;
 
   // Related songs — other songs by this artist (excluding current)
   const relatedSongs = (await getSongsForArtist(song.artistSlug))
@@ -134,6 +140,7 @@ export default async function SongPage({ params }: Props) {
                 <span className="font-mono">{song.duration}</span>
               )}
             </div>
+            {officialApple && <OfficialListening links={[{ name: "Apple Music", href: officialApple }]} label="Listen to this exact track on Apple Music" />}
           </div>
         </section>
 
@@ -182,13 +189,13 @@ export default async function SongPage({ params }: Props) {
         )}
 
         {/* DSP Links */}
-        {song.dspLinks && Object.values(song.dspLinks).some(Boolean) && (
+        {otherDSPLinks && Object.values(otherDSPLinks).some(Boolean) && (
           <section className="py-12 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-6">
                 Listen On
               </p>
-              <DSPButtonGroup links={song.dspLinks} />
+              <DSPButtonGroup links={otherDSPLinks} />
             </div>
           </section>
         )}

@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { bobSlug, bobYouTube } from "@/lib/catalog/verified";
+import { bobSlug } from "@/lib/catalog/verified";
+import { verifiedRecordingLink, verifiedReleaseLinks } from "@/lib/catalog/listening";
+import { OfficialListening } from "@/components/site/OfficialListening";
 import { getPublishedReleases, getReleaseBySlug, getSongsForRelease, getAllProducers, getArtistBySlug } from "@/lib/cms";
 import { DSPButtonGroup } from "@/components/admin/DSPLinksPanel";
 import { SpotifyReleasePanel } from "@/components/SpotifyReleasePanel";
@@ -55,6 +57,7 @@ export default async function ReleasePage({ params }: Props) {
   }));
   const artist = await getArtistBySlug(release.artistSlug);
   const inlineTracklist=release.tracklist;
+  const officialLinks = verifiedReleaseLinks(release);
 
   return (
     <>
@@ -120,12 +123,9 @@ export default async function ReleasePage({ params }: Props) {
                 })}
               </p>
             )}
+            <OfficialListening links={officialLinks} label="Listen to this release on official music services" />
           </div>
         </section>
-
-        {slug===bobSlug&&<section className="mx-auto max-w-7xl px-6 py-6">
-          <a className="underline" href={bobYouTube}>Listen to the official B.O.B. album playlist on YouTube</a>
-        </section>}
         {/* Cover art — full display on mobile */}
         {release.coverArtUrl && (
           <section className="py-12 border-b border-white/5 md:hidden">
@@ -147,34 +147,37 @@ export default async function ReleasePage({ params }: Props) {
         {linkedSongs.length > 0 && (
           <section className="py-20 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
-              <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-8">Tracklist</p>
-              <div className="space-y-0 max-w-2xl">
-                {linkedSongs.map((song, i) => (
-                  <Link
-                    key={song.id}
-                    href={`/songs/${song.slug}`}
-                    className="flex items-center gap-5 py-4 border-b border-white/[0.05] group hover:bg-white/[0.025] hover:border-white/[0.08] px-3 transition-all duration-200"
-                  >
-                    <span className="text-[11px] font-mono text-white/20 min-w-[2rem]">
-                      {String(song.trackNumber ?? i + 1).padStart(2, "0")}
-                    </span>
-                    <AudioPlayButton audioUrl={song.audioUrl} />
-                    <span className="flex-1 text-sm text-white/70 group-hover:text-white transition-colors">
-                      {song.title}
-                      {song.isExplicit && (
-                        <span className="ml-2 text-[9px] border border-white/15 text-white/20 px-1.5 py-0.5">E</span>
-                      )}
-                      {slug===bobSlug&&song.trackNumber&&<span className="mt-1 block text-xs text-white/65">
-                        {bobCredits(song.trackNumber).map(c=>c.name+" · "+c.role).join(" / ")}
-                      </span>}
-                    </span>
-                    {song.duration && (
-                      <span className="text-[11px] font-mono text-white/20">{song.duration}</span>
-                    )}
-                    <span className="text-white/15 group-hover:text-white/50 transition-colors duration-200 text-xs">→</span>
-                  </Link>
-                ))}
-              </div>
+              <h2 className="mb-5 text-2xl font-semibold text-white">Tracklist</h2>
+              <ol className="max-w-3xl divide-y divide-white/15">
+                {linkedSongs.map((song, i) => {
+                  const appleLink = verifiedRecordingLink(song);
+                  return (
+                    <li key={song.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-center">
+                      <span className="pt-2 text-xs font-mono text-white/65 sm:pt-0">
+                        {String(song.trackNumber ?? i + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <Link href={`/songs/${song.slug}`} className="inline-flex min-h-10 items-center gap-2 text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3da99]">
+                          <span className="break-words">{song.title}</span>
+                          {song.isExplicit && <span aria-label="Explicit" className="shrink-0 border border-white/35 px-1.5 text-[10px] text-white/85">E</span>}
+                        </Link>
+                        {slug === bobSlug && song.trackNumber && <p className="text-xs leading-relaxed text-white/75">
+                          {bobCredits(song.trackNumber).map(c => c.name + " · " + c.role).join(" / ")}
+                        </p>}
+                      </div>
+                      <div className="col-start-2 flex flex-wrap items-center gap-3 sm:col-start-3 sm:justify-end">
+                        <AudioPlayButton audioUrl={song.audioUrl} />
+                        {song.duration && <span className="text-xs font-mono text-white/65">{song.duration}</span>}
+                        {appleLink && <a href={appleLink} target="_blank" rel="noopener noreferrer"
+                          aria-label={`Listen to ${song.title} on Apple Music`}
+                          className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#f3da99] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3da99]">
+                          Apple Music <span aria-hidden="true" className="ml-1">↗</span>
+                        </a>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
           </section>
         )}
@@ -243,7 +246,7 @@ export default async function ReleasePage({ params }: Props) {
         )}
 
         {/* DSP streaming links */}
-        {release.dspLinks && Object.values(release.dspLinks).some(Boolean) && (
+        {!officialLinks.length && release.dspLinks && Object.values(release.dspLinks).some(Boolean) && (
           <section className="py-12 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-6">Listen On</p>
@@ -261,7 +264,7 @@ export default async function ReleasePage({ params }: Props) {
         )}
 
         {/* Apple Music CTA */}
-        {(release.appleMusicUrl ?? release.dspLinks?.appleMusic) && (
+        {!officialLinks.length && (release.appleMusicUrl ?? release.dspLinks?.appleMusic) && (
           <section className="py-12 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-white/[0.06] px-6 py-6 hover:border-white/10 transition-colors">
