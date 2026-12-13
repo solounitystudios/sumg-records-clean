@@ -6,7 +6,7 @@ const footerLinks = {
     { label: "Releases", href: "/releases" },
     { label: "Songs", href: "/songs" },
     { label: "Producers", href: "/producers" },
-    { label: "Shop", href: "/shop" },
+    { label: "Merch previews", href: "/shop" },
   ],
   Worlds: [{ label: "Brand Worlds", href: "/brands" }],
   Company: [
@@ -30,7 +30,7 @@ export function Footer() {
                 Stay Connected
               </p>
               <p className="text-sm text-white/50 leading-relaxed">
-                New drops, merch releases, and label dispatches. No spam.
+                New records, artist stories, and label updates.
               </p>
             </div>
             <div className="w-full md:w-80 shrink-0">
@@ -49,8 +49,7 @@ export function Footer() {
               RECORDS
             </div>
             <p className="text-xs text-white/30 leading-relaxed max-w-[200px] mb-6">
-              A premium independent label building artists, sound, and culture
-              from the ground up.
+              Independent record label. Artists, releases, and the credits behind them.
             </p>
           </div>
 

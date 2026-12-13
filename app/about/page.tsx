@@ -2,75 +2,46 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 
 export const metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
-  description:
-    "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
-  openGraph: {
-    title: "About — SUMG Records",
-    description:
-      "SUMG Records is an independent music label. Explore its artist roster, released music, and creative projects.",
-  },
+  description: "About SUMG Records, an independent label. Learn how we present artists, releases, and production credits.",
+  openGraph: { title: "About — SUMG Records", description: "An independent record label, with production credits documented release by release." },
 };
 
 export default function AboutPage() {
-  return (
-    <>
-      <Navbar />
-      <main>
-        {/* Hero */}
-        <section className="relative pt-36 pb-24 border-b border-white/5 overflow-hidden">
-          <div className="absolute inset-0 flex items-center justify-end pr-8 select-none pointer-events-none overflow-hidden">
-            <span className="text-[18vw] font-black text-white/[0.018] tracking-tighter leading-none">
-              SUMG
-            </span>
+  return <>
+    <Navbar />
+    <main>
+      <section className="sumg-editorial-header relative border-b border-[#68503a] px-6 pb-14 pt-28 sm:pt-36">
+        <div className="mx-auto max-w-6xl">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[.16em] text-[#e2b787]">About the label</p>
+          <h1 className="mb-5 text-5xl font-black tracking-tight text-[#fff0de] sm:text-7xl">SUMG Records</h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-[#f0dfcc]">An independent record label. Explore the roster, hear the releases, and see the credits behind the music.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href="/artists" className="sumg-site-focus inline-flex min-h-11 items-center border border-[#c9a47a] bg-[#f3d8b0] px-4 text-sm font-bold text-[#211410]">Artists</a>
+            <a href="/releases" className="sumg-site-focus inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[#f3d8b0] underline underline-offset-4">Browse releases</a>
           </div>
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">
-              Who We Are
-            </p>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-none mb-10">
-              About
-              <br />
-              <span className="text-white/30">SUMG</span>
-            </h1>
-            <div className="max-w-2xl space-y-6 text-base text-white/45 leading-loose">
-              <p>SUMG Records is an independent music label. This site brings together the artist roster, released music, and documented production credits.</p>
-              <p>Brand Worlds shows projects in development. A concept or product preview is not a store launch or an offer to buy.</p>
-            </div>
+        </div>
+      </section>
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <section id="studio-approach" className="scroll-mt-24 border-t border-[#68503a] pt-5">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-[#ddb48a]">How we make records</p>
+          <h2 className="text-3xl font-bold tracking-tight text-[#fff0de]">A hybrid studio approach</h2>
+          <p className="mt-3 leading-relaxed text-[#ddcfc3]">Our work can use traditional production, digital artist projects, and AI-assisted tools. The approach varies by recording. We don’t apply the same description to the entire roster.</p>
+          <p className="mt-3 leading-relaxed text-[#ddcfc3]">Look to individual artist and release pages for documented identities, credits, and production details. Where a detail hasn’t been verified, we don’t assign it to a recording or person.</p>
+          <a href="/producers" className="sumg-site-focus mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#f3d8b0] underline underline-offset-4">Production credits</a>
+        </section>
+        <section id="brand-worlds" className="scroll-mt-24 border-t border-[#68503a] pt-5">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-[#ddb48a]">Beyond the catalogue</p>
+          <h2 className="text-3xl font-bold tracking-tight text-[#fff0de]">Brand Worlds</h2>
+          <p className="mt-3 leading-relaxed text-[#ddcfc3]">Explore apparel and visual projects in development. Concept previews are separate from the music catalogue and aren’t offers to buy.</p>
+          <div className="mt-3 flex flex-wrap gap-5">
+            <a href="/brands" className="sumg-site-focus inline-flex min-h-11 items-center text-sm font-semibold text-[#f3d8b0] underline underline-offset-4">See creative projects</a>
+            <a href="/contact" className="sumg-site-focus inline-flex min-h-11 items-center text-sm font-semibold text-[#f3d8b0] underline underline-offset-4">Contact the label</a>
           </div>
         </section>
-
-        {/* CTA strip */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-              <div>
-                <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-2">
-                  Ready to explore?
-                </p>
-                <p className="text-2xl font-black text-white tracking-tight">
-                  Discover the SUMG ecosystem.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href="/artists"
-                  className="inline-flex items-center gap-2 bg-white text-black text-[10px] tracking-[0.25em] uppercase px-7 py-3.5 font-semibold hover:bg-white/90 transition-colors duration-300"
-                >
-                  Artists
-                </a>
-                <a
-                  href="/contact"
-                  className="inline-flex items-center gap-2 border border-white/15 text-white text-[10px] tracking-[0.25em] uppercase px-7 py-3.5 hover:border-white/35 hover:bg-white/[0.03] transition-all duration-300"
-                >
-                  Contact Us
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </>
-  );
+      </div>
+    </main>
+    <Footer />
+  </>;
 }

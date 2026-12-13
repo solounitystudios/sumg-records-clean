@@ -1,18 +1,11 @@
 import Link from "next/link";
-import { CMSArtist } from "@/lib/types";
+import type { CMSArtist } from "@/lib/types";
 
-function placeholderGradient(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) & 0xffffffff;
-  }
-  const h1 = Math.abs(hash) % 360;
-  const h2 = (h1 + 45) % 360;
-  return [
-    `radial-gradient(ellipse 80% 60% at 25% 20%, hsla(${h1},55%,28%,0.55) 0%, transparent 65%)`,
-    `radial-gradient(ellipse 60% 70% at 75% 80%, hsla(${h2},45%,22%,0.40) 0%, transparent 60%)`,
-  ].join(", ");
-}
+const artistCovers: Record<string, { base: string; paper: string; ink: string; layout: string }> = {
+  "lysandra-noir": { base: "#29192f", paper: "#e9ceeb", ink: "#673b65", layout: "sumg-letter-ly" },
+  marrick: { base: "#27211c", paper: "#ecd7b1", ink: "#674c33", layout: "sumg-letter-mr" },
+};
+const defaultCover = { base: "#231b17", paper: "#f2ddc0", ink: "#634333", layout: "" };
 
 interface ArtistCardProps {
   artist: CMSArtist;
@@ -21,73 +14,24 @@ interface ArtistCardProps {
 }
 
 export function ArtistCard({ artist, size = "large", songCount }: ArtistCardProps) {
-  const isLarge = size === "large";
-  const imageUrl = artist.profileImageUrl ?? artist.heroImageUrl;
-
-  return (
-    <Link
-      href={`/artists/${artist.slug}`}
-      className={`group relative overflow-hidden border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent transition-all duration-500 hover:border-white/10 hover:from-white/[0.06] ${
-        isLarge ? "aspect-[3/4]" : "aspect-[4/5]"
-      }`}
-    >
-      {/* Real artist image */}
-      {imageUrl ? (
+  const image = artist.profileImageUrl ?? artist.heroImageUrl;
+  const artwork = artistCovers[artist.slug] ?? defaultCover;
+  return <Link href={`/artists/${artist.slug}`} className="sumg-artist-card sumg-site-focus group relative grid min-w-0 overflow-hidden border border-[#5c493a] bg-[#181312] hover:border-[#d0a675]">
+    <div className="relative isolate aspect-[5/6] min-w-0 overflow-hidden">
+      {image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
-          alt={artist.name}
-          className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-70 transition-opacity duration-500"
-        />
+        <img src={image} alt="" loading="lazy" decoding="async" className="sumg-artist-image absolute inset-0 h-full w-full object-cover object-[50%_28%] transition-transform duration-300 motion-safe:group-hover:scale-[1.035]" />
       ) : (
-        <>
-          <div
-            className="absolute inset-0"
-            style={{ background: placeholderGradient(artist.name) }}
-          />
-          <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] group-hover:opacity-[0.09] transition-opacity duration-500">
-            <span
-              className={`font-black tracking-tighter text-white select-none ${
-                isLarge ? "text-[12rem]" : "text-[8rem]"
-              }`}
-            >
-              {artist.name.charAt(0)}
-            </span>
-          </div>
-        </>
+        <div aria-hidden="true" className={`sumg-artist-letter ${artwork.layout} absolute inset-0 grid content-center overflow-hidden p-3 sm:p-5`} style={{ backgroundColor: artwork.base, color: artwork.paper, borderColor: artwork.ink }}>
+          <span className="sumg-artist-letter-title max-w-full [overflow-wrap:anywhere]">{artist.name}</span>
+        </div>
       )}
-
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/90 z-10" />
-
-      {/* Decorative top-right accent */}
-      <div className="absolute top-0 right-0 w-16 h-px bg-gradient-to-l from-white/20 to-transparent" />
-      <div className="absolute top-0 right-0 w-px h-16 bg-gradient-to-b from-white/20 to-transparent" />
-
-      {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 p-6">
-        <p className="text-[10px] tracking-[0.25em] uppercase text-white/30 mb-1.5">
-          {artist.genre}
-        </p>
-        <h3
-          className={`font-bold tracking-tight text-white leading-none mb-2 ${
-            isLarge ? "text-2xl" : "text-xl"
-          }`}
-        >
-          {artist.name}
-        </h3>
-        <p className="text-xs text-white/40 leading-relaxed line-clamp-2">
-          {artist.bio}
-        </p>
-        {songCount !== undefined && songCount > 0 && (
-          <p className="text-[10px] tracking-[0.15em] uppercase text-white/20 mt-2">
-            {songCount} {songCount === 1 ? "song" : "songs"}
-          </p>
-        )}
-      </div>
-
-      {/* Hover bottom line */}
-      <div className="absolute bottom-0 left-0 w-0 h-px bg-white/30 group-hover:w-full transition-all duration-500 z-30" />
-    </Link>
-  );
+    </div>
+    <div className="flex min-w-0 flex-col gap-1.5 border-t border-[#5c493a] p-3.5 sm:p-4">
+      {artist.genre && <p className="text-[.7rem] font-semibold uppercase tracking-[.12em] text-[#d6ae86]">{artist.genre}</p>}
+      <p className={`break-words font-bold leading-tight text-[#fff0df] ${size === "large" ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}>{artist.name}</p>
+      {songCount !== undefined && songCount > 0 && <p className="text-xs text-[#d7c8bc]">{songCount} {songCount === 1 ? "song" : "songs"}</p>}
+      {songCount === undefined && <p className="text-xs text-[#d7c8bc]">Artist profile <span aria-hidden="true">↗</span></p>}
+    </div>
+  </Link>;
 }

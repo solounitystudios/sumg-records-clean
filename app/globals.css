@@ -135,3 +135,16 @@ html {
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.sumg-release-hero:hover .sumg-cover{transform:rotate(-1deg) translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.sumg-cover{transition:none}}
 @media(max-width:767px){.sumg-release-hero .sumg-cover{max-width:min(68vw,19rem)}.sumg-release-hero .sumg-display{font-size:clamp(3rem,14vw,5rem)}}
+
+/* Label-first surfaces. Keep motion quiet and preserve contrast on artwork. */
+.sumg-site-focus:focus-visible { outline: 2px solid #f5d4a6; outline-offset: 4px; }
+.sumg-artist-image { filter: brightness(.94); }
+.sumg-artist-letter { isolation: isolate; }
+.sumg-artist-letter::before { content: ""; position: absolute; inset: 6%; border: 1px solid currentColor; opacity: .36; z-index: -1; }
+.sumg-artist-letter::after { content: ""; position: absolute; z-index: -2; inset: 0; background: repeating-linear-gradient(123deg, transparent 0 15px, #f7e2be32 16px 17px, transparent 18px 30px); opacity: .42; }
+.sumg-artist-letter-title { padding-inline: 6%; font: 900 clamp(1.45rem, 3vw, 3.5rem)/.86 system-ui,sans-serif; letter-spacing: -.07em; text-wrap: balance; }
+.sumg-letter-ly .sumg-artist-letter-title { font-family: Georgia,serif; font-style: italic; font-weight: 400; letter-spacing: -.06em; }
+.sumg-letter-ly::after { background: repeating-radial-gradient(ellipse at 120% 88%, transparent 0 13px, #edd0ec72 14px 15px, transparent 16px 21px); }
+.sumg-letter-mr .sumg-artist-letter-title { text-transform: uppercase; font-weight: 950; }
+.sumg-letter-mr::after { background: conic-gradient(from 28deg at 91% 74%, #f3bd6a43 0 18%, transparent 18% 35%, #f3bd6a43 35% 49%, transparent 49%); }
+@media(max-width:767px){.sumg-release-hero{padding-top:4rem}.sumg-release-hero .sumg-cover{max-width:min(53vw,18rem)}.sumg-release-links{column-gap:.2rem}.sumg-release-links a{padding-inline:.55rem}}

@@ -99,11 +99,11 @@ export default async function ArtistPage({ params }: Props) {
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pb-24 pt-44">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/30 mb-3">{artist.genre}</p>
-            <h1 className="text-6xl md:text-8xl font-black tracking-tight text-white leading-none mb-6">
+            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-[#e7c3a2] mb-3">{artist.genre}</p>
+            <h1 className="break-words text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-white leading-none mb-6">
               {artist.name}
             </h1>
-            <p className="text-base text-white/60 max-w-xl leading-relaxed">{artist.bio}</p>
+            <p className="text-base text-[#e6d7c9] max-w-xl leading-relaxed">{artist.bio}</p>
 
             {artist.socialLinks && (
               <div className="flex flex-wrap gap-2 mt-6">

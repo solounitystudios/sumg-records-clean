@@ -25,9 +25,9 @@ export default async function ArtistsPage() {
     <>
       <Navbar />
       <main className="sumg-roster">
-        <section className="pt-32 pb-16 border-b border-white/5">
+        <section className="pt-28 pb-9 border-b border-[#4e3c30]">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">
+            <p className="text-xs tracking-[0.2em] uppercase font-semibold text-[#d9ad83] mb-3">
               Roster
             </p>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-none">
@@ -36,16 +36,16 @@ export default async function ArtistsPage() {
           </div>
         </section>
 
-        <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
+        <section className="py-10 max-w-7xl mx-auto px-6 lg:px-10">
           {artists.length === 0 && (
             <p className="text-white/20 italic text-sm">No artists yet.</p>
           )}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {artists.map((artist) => (
               <ArtistCard
                 key={artist.id}
                 artist={artist}
-                size={artist.tier === "primary" ? "large" : "small"}
+                size="large"
                 songCount={songCounts[artist.slug]}
               />
             ))}

@@ -96,25 +96,25 @@ export default async function ReleasePage({ params }: Props) {
 
           <div className="absolute top-24 left-0 right-0 z-10">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
-              <Link href="/releases" className="text-[10px] tracking-[0.25em] uppercase text-white/25 hover:text-white/60 transition-colors duration-300">
+              <Link href="/releases" className="sumg-site-focus inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.15em] text-[#f0d6b9] hover:text-white">
                 ← Releases
               </Link>
             </div>
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pb-24 pt-44">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/30 mb-2">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f0d6b9]">
               <Link href={`/artists/${release.artistSlug}`} className="hover:text-white/60 transition-colors">
                 {release.artistName}
               </Link>
               {" "}· {release.type} · {release.genre}
             </p>
-            <h1 className="text-6xl md:text-8xl font-black tracking-tight text-white leading-none mb-6">
+            <h1 className="mb-5 max-w-[17ch] break-words text-4xl font-black leading-[.97] tracking-tight text-white sm:text-6xl lg:text-8xl">
               {release.title}
             </h1>
-            <p className="text-base text-white/40 max-w-xl">{release.description}</p>
+            <p className="max-w-xl text-base text-[#e9dacc]">{release.description}</p>
             {release.releaseDate && (
-              <p className="text-[10px] tracking-[0.2em] uppercase text-white/20 mt-4">
+              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.13em] text-[#ead2b5]">
                 {new Date(release.releaseDate).toLocaleDateString("en-US", {
                   timeZone: "UTC",
                   year: "numeric",
@@ -291,26 +291,6 @@ export default async function ReleasePage({ params }: Props) {
             </div>
           </section>
         )}
-
-        {/* Merch CTA */}
-        <section className="py-12 border-b border-white/5">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-white/[0.06] px-6 py-6 hover:border-white/10 transition-colors">
-              <div>
-                <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-1">Merch Concepts</p>
-                <p className="text-sm text-white/60">
-                  Explore apparel and accessory concepts from the SUMG brand worlds.
-                </p>
-              </div>
-              <Link
-                href="/brands"
-                className="bg-white text-black text-[10px] tracking-[0.25em] uppercase px-6 py-3 hover:bg-white/90 transition-colors shrink-0"
-              >
-                View concepts →
-              </Link>
-            </div>
-          </div>
-        </section>
 
         {/* Artist CTA */}
         {artist && (
