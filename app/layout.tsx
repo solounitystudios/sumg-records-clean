@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_ORIGIN } from "@/lib/catalog/verified";
-import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -41,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="bg-black text-white antialiased"><Providers>{children}</Providers></body>
+      <body className="bg-black text-white antialiased">{children}</body>
     </html>
   );
 }

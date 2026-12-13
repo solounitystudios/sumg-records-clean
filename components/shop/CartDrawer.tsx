@@ -8,8 +8,10 @@ export function CartDrawer() {
 
   // Lock body scroll while drawer is open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : ""
-    return () => { document.body.style.overflow = "" }
+    if (!isOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => { document.body.style.overflow = previousOverflow }
   }, [isOpen])
 
   // Close on Escape
@@ -20,6 +22,9 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey)
   }, [isOpen, closeCart])
 
+  // Keep a closed, off-screen dialog out of HTML and keyboard navigation.
+  if (!isOpen) return null
+
   const lines    = cart?.lines ?? []
   const subtotal = cart?.subtotal ?? 0
   const currency = cart?.currencyCode ?? "USD"
@@ -29,7 +34,7 @@ export function CartDrawer() {
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
         onClick={closeCart}
         aria-hidden
       />
@@ -38,7 +43,7 @@ export function CartDrawer() {
       <aside
         role="dialog"
         aria-label="Shopping cart"
-        className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm bg-[#0a0a0a] border-l border-white/8 flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm bg-[#0a0a0a] border-l border-white/8 flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/5">
