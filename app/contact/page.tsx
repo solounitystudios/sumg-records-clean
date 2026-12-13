@@ -1,14 +1,15 @@
+import Link from "next/link";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 
 export const metadata = {
   title: "Contact",
   description:
-    "Get in touch with SUMG Records for general enquiries, press and media, artist submissions, and brand partnerships.",
+    "Get in touch with SUMG Records for general enquiries, press and media, artist submissions, brand partnerships, and licensing inquiries.",
   openGraph: {
     title: "Contact — SUMG Records",
     description:
-      "Get in touch with SUMG Records for general enquiries, press and media, artist submissions, and brand partnerships.",
+      "Get in touch with SUMG Records for general enquiries, press and media, artist submissions, brand partnerships, and licensing inquiries.",
   },
 };
 
@@ -66,6 +67,17 @@ export default async function ContactPage({ searchParams }: Props) {
                       </a>
                     </div>
                   ))}
+                  <div>
+                    <p className="mb-2 text-[10px] uppercase tracking-[0.25em] text-white/65">
+                      Publishing &amp; Licensing
+                    </p>
+                    <Link
+                      href="/licensing"
+                      className="inline-flex min-h-11 items-center text-sm text-white/80 underline decoration-white/35 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                      Music licensing inquiries
+                    </Link>
+                  </div>
                 </div>
 
               </div>

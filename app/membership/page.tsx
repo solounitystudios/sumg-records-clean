@@ -23,14 +23,14 @@ const TIERS = [
   {
     id: "inner-circle",
     name: "Inner Circle",
-    price: INNER_CIRCLE_CHECKOUT ? "See checkout" : "Coming soon",
+    price: INNER_CIRCLE_CHECKOUT ? "See checkout" : "Not open",
     description:
       "A planned membership for early drops, artist updates, and behind-the-scenes content.",
     perks: [
       "Proposed: release updates and behind-the-scenes features.",
       "Availability and benefits are not yet confirmed.",
     ],
-    cta: INNER_CIRCLE_CHECKOUT ? "View membership checkout →" : "Ask about membership →",
+    cta: INNER_CIRCLE_CHECKOUT ? "View membership checkout →" : "Email a membership question →",
     ctaHref: INNER_CIRCLE_CHECKOUT ?? INNER_CIRCLE_INQUIRY,
     highlight: true,
   },
@@ -66,8 +66,7 @@ export default function MembershipPage() {
               Membership
             </h1>
             <p className="text-sm text-white/35 max-w-md leading-relaxed">
-              Two ways to be part of the SUMG ecosystem — from the front row or
-              the inner circle.
+              Follow label news through the free Label List. Paid Inner Circle membership is separate.
             </p>
           </div>
         </section>
@@ -108,7 +107,7 @@ export default function MembershipPage() {
                         key={perk}
                         className="flex items-start gap-3 text-xs text-white/50"
                       >
-                        <span className="text-white/25 mt-0.5 shrink-0">✓</span>
+                        <span aria-hidden="true" className="text-white/50 mt-0.5 shrink-0">•</span>
                         {perk}
                       </li>
                     ))}
@@ -126,7 +125,7 @@ export default function MembershipPage() {
                       <EmailCapture
                         source="membership"
                         variant="stacked"
-                        heading="Subscribe — it's free"
+                        heading="Subscribe to the free Label List"
                       />
                     )}
                   </div>
@@ -148,7 +147,7 @@ export default function MembershipPage() {
                   q: "How do I join the Inner Circle?",
                   a: INNER_CIRCLE_CHECKOUT
                     ? "Use the membership checkout link above and review the terms before paying."
-                    : "Online enrollment is not open. The membership button opens the contact page; it does not take a payment.",
+                    : "Paid enrollment and the waitlist are not open. The contact link is for questions only; it does not reserve a spot.",
                 },
                 {
                   q: "What payment methods are accepted?",

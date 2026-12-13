@@ -12,6 +12,7 @@ const footerLinks = {
   Company: [
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
+    { label: "Sound Library & Licensing", href: "/licensing" },
     { label: "Press", href: "mailto:press@sumgrecords.com" },
     { label: "Publishing", href: "/contact?subject=Publishing+Inquiry" },
     { label: "Membership", href: "/membership" },

@@ -27,21 +27,26 @@ export function EmailCapture({
     data.set("source", source);
 
     startTransition(async () => {
-      const result = await subscribeEmail(data);
-      if (result.success) {
-        setStatus("success");
-        form.reset();
-      } else {
+      try {
+        const result = await subscribeEmail(data);
+        if (result.success) {
+          setStatus("success");
+          form.reset();
+        } else {
+          setStatus("error");
+          setErrorMsg(result.error ?? "Your email wasn’t saved. Please try again.");
+        }
+      } catch {
         setStatus("error");
-        setErrorMsg(result.error ?? "Something went wrong.");
+        setErrorMsg("We couldn’t confirm your signup. Please try again.");
       }
     });
   }
 
   if (status === "success") {
     return (
-      <div className="text-[11px] tracking-[0.2em] uppercase text-white/50 py-2">
-        You&apos;re in. ✓
+      <div role="status" className="text-xs text-white/75 py-2">
+        This email is on the free Label List.
       </div>
     );
   }
@@ -65,6 +70,9 @@ export function EmailCapture({
         <input
           type="email"
           name="email"
+          aria-label="Email address for the free Label List"
+          autoComplete="email"
+          maxLength={254}
           required
           placeholder="your@email.com"
           className="flex-1 bg-transparent border border-white/10 px-4 py-2.5 text-sm text-white placeholder-white/25 focus:border-white/30 focus:outline-none transition-colors duration-300"
@@ -74,11 +82,11 @@ export function EmailCapture({
           disabled={isPending}
           className="bg-white text-black text-[10px] tracking-[0.25em] uppercase px-6 py-2.5 hover:bg-white/90 disabled:opacity-50 transition-colors whitespace-nowrap"
         >
-          {isPending ? "..." : "Subscribe"}
+          {isPending ? "Saving…" : "Subscribe"}
         </button>
       </form>
       {status === "error" && (
-        <p className="text-[10px] text-red-400/70 mt-2">{errorMsg}</p>
+        <p role="alert" className="text-xs text-red-300 mt-2">{errorMsg}</p>
       )}
     </div>
   );

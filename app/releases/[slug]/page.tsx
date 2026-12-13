@@ -6,6 +6,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { bobSlug } from "@/lib/catalog/verified";
 import { verifiedRecordingLink, verifiedReleaseLinks } from "@/lib/catalog/listening";
+import { BobAlbumWorld } from "@/components/site/BobAlbumWorld";
 import { OfficialListening } from "@/components/site/OfficialListening";
 import { getPublishedReleases, getReleaseBySlug, getSongsForRelease, getAllProducers, getArtistBySlug } from "@/lib/cms";
 import { DSPButtonGroup } from "@/components/admin/DSPLinksPanel";
@@ -124,6 +125,7 @@ export default async function ReleasePage({ params }: Props) {
               </p>
             )}
             <OfficialListening links={officialLinks} label="Listen to this release on official music services" />
+            {slug === bobSlug && <a href="#bob-liner-notes" className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#f3da99] underline underline-offset-4 sumg-site-focus">Read the digital liner notes ↓</a>}
           </div>
         </section>
         {/* Cover art — full display on mobile */}
@@ -143,6 +145,8 @@ export default async function ReleasePage({ params }: Props) {
           </section>
         )}
 
+        {slug === bobSlug && linkedSongs.length === 12 && <BobAlbumWorld />}
+
         {/* Linked songs from songs table */}
         {linkedSongs.length > 0 && (
           <section className="py-20 border-b border-white/5">
@@ -152,7 +156,7 @@ export default async function ReleasePage({ params }: Props) {
                 {linkedSongs.map((song, i) => {
                   const appleLink = verifiedRecordingLink(song);
                   return (
-                    <li key={song.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-center">
+                    <li key={song.id} id={slug === bobSlug ? `bob-track-${song.trackNumber ?? i + 1}` : undefined} className="grid grid-cols-[2rem_minmax(0,1fr)] items-start scroll-mt-24 gap-x-3 gap-y-1 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-center">
                       <span className="pt-2 text-xs font-mono text-white/65 sm:pt-0">
                         {String(song.trackNumber ?? i + 1).padStart(2, "0")}
                       </span>
