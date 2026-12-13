@@ -10,7 +10,6 @@ const waiting = "Awaiting import";
 const unverified = "Connection unverified";
 
 async function countOps() {
-  await requireAdmin();
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return { counts: Array<number | null>(9).fill(null), checked: null, latestImport: null };
   }
@@ -63,6 +62,7 @@ const nav = [
 ] as const;
 
 export default async function CommandCenterPage() {
+  const { role } = await requireAdmin();
   const {counts,checked,latestImport}=await countOps();
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 md:px-10">
@@ -89,6 +89,17 @@ export default async function CommandCenterPage() {
           {nav.map(([text,href])=><Link key={href} className="sumg-ops-panel sumg-site-focus inline-flex min-h-11 items-center px-3 text-sm hover:bg-white/10" href={href}>{text}</Link>)}
         </nav>
       </section>
+      {role === "owner" && (
+        <section className="sumg-ops-panel mt-8 p-5" aria-labelledby="design-governance">
+          <p className="sumg-ops-kicker">Owner only / Design</p>
+          <h2 id="design-governance" className="mt-2 text-2xl font-semibold">Creative Lab and site audit</h2>
+          <p className="mt-2 text-sm text-white/80">Review design references and audit findings in their existing private workspaces.</p>
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            <li><a className="sumg-site-focus inline-flex min-h-11 items-center underline underline-offset-4" href="https://chatgpt.com/space/page_78154748a9ac81918f42b581038f9816">Open Creative Lab</a></li>
+            <li><a className="sumg-site-focus inline-flex min-h-11 items-center underline underline-offset-4" href="https://chatgpt.com/space/page_5833312d277481919bb9331c8d2bc0ed">Open site audit</a></li>
+          </ul>
+        </section>
+      )}
       <section id="data-health" className="mt-12 scroll-mt-20" aria-labelledby="data-health-title">
         <p className="sumg-ops-kicker">Source coverage / private</p>
         <h2 id="data-health-title" className="mt-2 text-3xl font-semibold">Data Health</h2>
