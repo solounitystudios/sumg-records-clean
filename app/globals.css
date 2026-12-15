@@ -194,3 +194,8 @@ html {
 .sumg-ops-mast{border-inline-start:4px solid var(--sumg-gold);background:linear-gradient(112deg,#2b2118,var(--sumg-panel));border-radius:.55rem}
 .sumg-ops-kicker{font:700 .78rem/1.4 var(--sumg-sans);letter-spacing:.095em;text-transform:uppercase;color:var(--sumg-gold)}
 .sumg-ops-panel{background:var(--sumg-panel);border:1px solid var(--sumg-line);border-radius:.45rem}
+
+/* Artist worlds: keep headings clear of the fixed header during anchor navigation. */
+html { scroll-padding-top: 4.5rem; }
+.sumg-roster { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
