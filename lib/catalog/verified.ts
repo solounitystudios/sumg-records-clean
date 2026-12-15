@@ -1,3 +1,4 @@
+import {appleArtwork} from './apple-artwork';
 import {applePublic} from './apple-public';
 import type {CMSArtist,CMSRelease,CMSSong} from '../types';
 
@@ -43,7 +44,7 @@ export const bobSongs:CMSSong[]=bobTrackNames.map((title,i)=>({
  status:'published',isVisible:true,createdAt:'2026-12-08',updatedAt:'2026-12-08',
 }));
 const album=(slug:string,title:string,artistSlug:string,artistName:string,releaseDate:string,appleMusicUrl:string,description:string,extra:Partial<CMSRelease>={}):CMSRelease=>({
- id:'verified-'+slug,slug,title,artistSlug,artistName,releaseDate,appleMusicUrl,description,genre:'',type:'Album',status:'published',isVisible:true,createdAt:releaseDate,updatedAt:releaseDate,...extra,
+ id:'verified-'+slug,slug,title,artistSlug,artistName,releaseDate,appleMusicUrl,description,genre:'',type:'Album',status:'published',isVisible:true,createdAt:releaseDate,updatedAt:releaseDate,appleMusicAlbumId:appleMusicUrl.split('/').at(-1),coverArtUrl:appleArtwork[appleMusicUrl.split('/').at(-1)??''],...extra,
 });
 export const verifiedAlbums=[
  album(bobSlug,'B.O.B. (Beauty Over Brains)','turkz','Turkz','2026-12-08','https://music.apple.com/us/album/b-o-b-beauty-over-brains/6844747828','12 tracks · ℗ 2026 SUMG Records',{coverArtUrl:bobArt,dspLinks:{spotify:'https://open.spotify.com/album/0qqoWRQququ2bQc7JcGJ5i'}}),
@@ -73,7 +74,7 @@ export function canonicalizeRelease(release:CMSRelease):CMSRelease{
  const store=verifiedSingles.find(r=>r.artistSlug===artistSlug && titleKey(r.title)===titleKey(release.title));
  const date=store?.releaseDate??dates[artistSlug+':'+slugify(release.title)];
  return {...release,artistSlug,artistName:artistSlug==='marrick'?'Marrick':release.artistName,
-  appleMusicUrl:store?.appleMusicUrl??release.appleMusicUrl,releaseDate:date??(release.releaseDate?.startsWith('2026-05-05')?'':release.releaseDate)};
+  coverArtUrl:release.coverArtUrl||store?.coverArtUrl,appleMusicUrl:store?.appleMusicUrl??release.appleMusicUrl,releaseDate:date??(release.releaseDate?.startsWith('2026-05-05')?'':release.releaseDate)};
 }
 export const knownRelease = (slug:string) => [...verifiedAlbums,...verifiedSingles].find(r=>r.slug===slug);
 export function canonicalizeSong(song:CMSSong):CMSSong{
@@ -86,7 +87,7 @@ export function mergedSongs(rows:CMSSong[]){
  return [...official,...rows.map(canonicalizeSong).filter(r=>!official.some(s=>s.slug===r.slug||(s.isrc&&s.isrc===r.isrc)||(s.artistSlug===r.artistSlug && titleKey(s.title)===titleKey(r.title))))];
 }
 export function mergedReleases(rows:CMSRelease[]) {
- return [...verifiedAlbums,...verifiedSingles,...rows.map(canonicalizeRelease).filter(r=>!knownRelease(r.slug) && !verifiedSingles.some(x=>r.artistSlug===x.artistSlug&&titleKey(r.title)===titleKey(x.title)) && !(r.artistSlug==="zyson" && r.type==="Single" && !r.releaseDate && !!zysonCatalogTrack(r.title)))];
+ return [...verifiedAlbums,...verifiedSingles,...rows.map(canonicalizeRelease).filter(r=>!knownRelease(r.slug) && ![...verifiedAlbums,...verifiedSingles].some(x=>r.artistSlug===x.artistSlug&&titleKey(r.title)===titleKey(x.title)) && !(r.artistSlug==="zyson" && r.type==="Single" && (!r.releaseDate || r.releaseDate==='2025-11-10' || r.releaseDate==='2025-12-12') && !!zysonCatalogTrack(r.title)))].sort((a,b)=>(b.releaseDate||'').localeCompare(a.releaseDate||'')||a.title.localeCompare(b.title));
 }
 
 const zysonTracks:Record<string,string[]> = {
@@ -98,7 +99,7 @@ export const verifiedSingles=applePublic.slice(3).map(([id,artist,title,date,hre
  album('single-'+id,title,appleArtistSlug[artist],artist==='Mar Rick'?'Marrick':artist,date,href,'Official Apple Music release',{type:'Single'}));
 const storeArtistTracks=applePublic.slice(1).flatMap(([id,artist,title,date,_,tracks])=>tracks.map((t):CMSSong=>{
  const releaseSlug=id==='1853144282'?'tangerine-dreams':id==='1856818725'?'soul-in-the-cold':'single-'+id;
- return {id:'apple-'+id+'-'+t[0],slug:releaseSlug+'-'+t[0],releaseSlug,releaseName:title,title:t[1],artistSlug:appleArtistSlug[artist],artistName:artist==='Mar Rick'?'Marrick':artist,trackNumber:t[0],appleMusicUrl:t[2],dspLinks:{appleMusic:t[2]},duration:formatTime(t[3]),...(t[4]?{isExplicit:true}:{}),status:'published',isVisible:true,createdAt:date,updatedAt:date};
+ return {id:'apple-'+id+'-'+t[0],slug:releaseSlug+'-'+t[0],releaseSlug,releaseName:title,title:t[1],artistSlug:appleArtistSlug[artist],artistName:artist==='Mar Rick'?'Marrick':artist,trackNumber:t[0],coverArtUrl:appleArtwork[id],appleMusicUrl:t[2],dspLinks:{appleMusic:t[2]},duration:formatTime(t[3]),...(t[4]?{isExplicit:true}:{}),status:'published',isVisible:true,createdAt:date,updatedAt:date};
 }));
 export const publicVerifiedSongs=()=>[...bobSongs,...storeArtistTracks];
 const zysonLookup=new Map(Object.entries(zysonTracks).flatMap(([album,tracks])=>tracks.map((title,i)=>[titleKey(title),{album,title,trackNumber:i+1}] as const)));
@@ -110,5 +111,5 @@ export const knownAlbumTracks=(slug:string):CMSSong[]=>{
  })) : [];
 };
 export function zysonCatalogTrack(title:string){
- return zysonLookup.get(titleKey(title));
+ return zysonLookup.get(titleKey(title)) ?? (titleKey(title)==='aquasonic-aqua-donia' ? zysonLookup.get(titleKey('AQUASONIC (Aqua Donia) (feat. Turkz & Lysandra Noir) [Radio Edit]')) : undefined);
 }
