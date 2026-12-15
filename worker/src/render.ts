@@ -1,6 +1,7 @@
 import { existsSync } from "fs"
-import { mkdir, rm, writeFile, readFile } from "fs/promises"
+import { mkdtemp, rm, writeFile, readFile } from "fs/promises"
 import { join } from "path"
+import { tmpdir } from "os"
 import { execSync, spawn } from "child_process"
 import sharp from "sharp"
 import { supabase, BUCKET } from "./supabase"
@@ -35,8 +36,9 @@ function escapeXml(s: string): string {
 }
 
 async function generatePlaceholder(title: string, producer: string, accentColor = "#3b82f6"): Promise<Buffer> {
-  const t = escapeXml(title).slice(0, 60)
-  const p = escapeXml(producer).slice(0, 40)
+  accentColor = /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : "#3b82f6"
+  const t = escapeXml(title.slice(0, 60))
+  const p = escapeXml(producer.slice(0, 40))
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="1920" y2="1080" gradientUnits="userSpaceOnUse">
@@ -58,7 +60,7 @@ async function generatePlaceholder(title: string, producer: string, accentColor 
     <text x="960" y="580" font-family="Arial,Helvetica,sans-serif" font-size="38"
       fill="white" text-anchor="middle" opacity="0.4">${p}</text>
     <text x="960" y="656" font-family="Arial,Helvetica,sans-serif" font-size="20" letter-spacing="8"
-      fill="${accentColor}" text-anchor="middle" opacity="0.55">FREE BEAT</text>
+      fill="${accentColor}" text-anchor="middle" opacity="0.55">SUMG RECORDS</text>
   </svg>`
   return sharp(Buffer.from(svg)).png().toBuffer()
 }
@@ -68,8 +70,8 @@ async function generatePlaceholder(title: string, producer: string, accentColor 
 function runFfmpeg(ffmpegPath: string, imagePath: string, audioPath: string, outputPath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const args = [
-      "-y",
-      "-loop", "1", "-framerate", "1",
+      "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+      "-loop", "1", "-framerate", "24",
       "-i", imagePath,
       "-i", audioPath,
       "-c:v", "libx264", "-preset", "fast", "-tune", "stillimage",
@@ -80,12 +82,15 @@ function runFfmpeg(ffmpegPath: string, imagePath: string, audioPath: string, out
       outputPath,
     ]
     const proc = spawn(ffmpegPath, args, { stdio: ["ignore", "pipe", "pipe"] })
-    const stderr: Buffer[] = []
-    proc.stderr?.on("data", (d: Buffer) => stderr.push(d))
-    proc.on("error", reject)
+    let stderr = ""
+    let timedOut = false
+    const timeout = setTimeout(() => { timedOut = true; proc.kill("SIGKILL") }, 20 * 60 * 1000)
+    proc.stderr?.on("data", (d: Buffer) => { stderr = (stderr + d.toString()).slice(-2000) })
+    proc.on("error", err => { clearTimeout(timeout); reject(err) })
     proc.on("close", (code) => {
-      if (code === 0) resolve()
-      else reject(new Error(`ffmpeg exited ${code}: ${Buffer.concat(stderr).toString().slice(-600)}`))
+      clearTimeout(timeout)
+      if (code === 0 && !timedOut) resolve()
+      else reject(new Error(timedOut ? "FFmpeg exceeded 20 minute limit" : `ffmpeg exited ${code}: ${stderr.slice(-600)}`))
     })
   })
 }
@@ -109,8 +114,7 @@ export async function renderJob(job: RenderJob): Promise<void> {
     )
   }
 
-  const tmpDir = `/tmp/yt_render_${job.id}`
-  await mkdir(tmpDir, { recursive: true })
+  const tmpDir = await mkdtemp(join(tmpdir(), "sumg-render-"))
 
   try {
     // 1 — Fetch audio asset
@@ -125,13 +129,13 @@ export async function renderJob(job: RenderJob): Promise<void> {
     if (audioErr || !audioRow) throw new Error(`Audio asset ${job.asset_id} not found: ${audioErr?.message}`)
     const audio = audioRow as { url: string; mime_type: string | null; filename: string | null }
     if (!audio.url) throw new Error("Audio asset has no storage URL")
+    if (!audio.mime_type?.startsWith("audio/")) throw new Error("Source asset is not an audio file")
 
     await log(job.id, null, "info", `Downloading audio: ${audio.filename ?? job.asset_id}`)
-    const audioRes = await fetch(audio.url)
+    const audioRes = await fetch(audio.url, { signal: AbortSignal.timeout(120_000), redirect: "error" })
     if (!audioRes.ok) throw new Error(`Audio fetch failed (HTTP ${audioRes.status})`)
     const audioBuffer = Buffer.from(await audioRes.arrayBuffer())
-    const audioExt    = audio.filename?.split(".").pop() ?? "mp3"
-    const audioPath   = join(tmpDir, `audio.${audioExt}`)
+    const audioPath   = join(tmpDir, "source-audio")
     await writeFile(audioPath, audioBuffer)
 
     // 2 — Thumbnail: use assigned asset or generate placeholder
@@ -146,7 +150,7 @@ export async function renderJob(job: RenderJob): Promise<void> {
 
       if (imgRow) {
         const img    = imgRow as { url: string; filename: string | null }
-        const imgRes = await fetch(img.url)
+        const imgRes = await fetch(img.url, { signal: AbortSignal.timeout(60_000), redirect: "error" })
         if (!imgRes.ok) throw new Error(`Thumbnail fetch failed (HTTP ${imgRes.status})`)
         const pngBuf = await sharp(Buffer.from(await imgRes.arrayBuffer()))
           .resize(1920, 1080, { fit: "cover", position: "centre" })
@@ -187,20 +191,22 @@ export async function renderJob(job: RenderJob): Promise<void> {
 
     // 5 — Upsert asset record (idempotent: re-renders reuse same row)
     const renderFilename = `render_${job.id}.mp4`
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from("assets")
       .select("id")
       .eq("filename", renderFilename)
       .maybeSingle()
 
+    if (lookupError) throw new Error(`Rendered asset lookup failed: ${lookupError.message}`)
     let newAssetId: string
 
     if (existing) {
       const row = existing as { id: string }
-      await supabase
+      const {data: savedAsset, error: updateError} = await supabase
         .from("assets")
         .update({ url: publicUrl, size_bytes: sizeBytes, alt_text: job.title ?? null })
-        .eq("id", row.id)
+        .eq("id", row.id).select("id").maybeSingle()
+      if(updateError || !savedAsset) throw new Error("Rendered asset update not confirmed")
       newAssetId = row.id
     } else {
       const { data: assetRow, error: dbErr } = await supabase
@@ -222,20 +228,22 @@ export async function renderJob(job: RenderJob): Promise<void> {
     }
 
     // 6 — Advance job status (scheduled if already has scheduled_at, else pending)
-    const { data: sched } = await supabase
+    const { data: sched, error: scheduleError } = await supabase
       .from("yt_upload_jobs")
       .select("scheduled_at")
       .eq("id", job.id)
       .single()
 
+    if (scheduleError || !sched) throw new Error("Unable to read job schedule")
     const newStatus = (sched as { scheduled_at: string | null } | null)?.scheduled_at
       ? "scheduled"
       : "pending"
 
-    await supabase
+    const { data: confirmed, error: jobError } = await supabase
       .from("yt_upload_jobs")
       .update({ asset_id: newAssetId, status: newStatus, updated_at: new Date().toISOString() })
-      .eq("id", job.id)
+      .eq("id", job.id).eq("status", "rendering").select("id").maybeSingle()
+    if(jobError || !confirmed) throw new Error("Rendered video exists but job update was not confirmed; reconcile before retry")
 
     await log(job.id, null, "info", `Job → ${newStatus} (asset: ${newAssetId})`)
   } catch (err) {
@@ -247,7 +255,7 @@ export async function renderJob(job: RenderJob): Promise<void> {
         error_message: `Render failed: ${err instanceof Error ? err.message : String(err)}`,
         updated_at:    new Date().toISOString(),
       })
-      .eq("id", job.id)
+      .eq("id", job.id).eq("status", "rendering")
     throw err
   } finally {
     await rm(tmpDir, { recursive: true, force: true })
