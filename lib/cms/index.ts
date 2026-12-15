@@ -1,4 +1,4 @@
-import { publicReleaseIndex, reconcileRelease } from "../catalog/verified-release-reconciliation";
+import { publicReleaseIndex, reconcileRelease, relatedImportedReleaseSlugs } from "../catalog/verified-release-reconciliation";
 import { createClient } from "@supabase/supabase-js";
 import { CMSArtist, CMSBrand, CMSProducer, CMSRelease, CMSSong } from "@/lib/types";
 import { rowToArtist, rowToProducer, rowToBrand, rowToRelease, rowToSong } from "./mappers";
@@ -236,19 +236,20 @@ export async function getSongsForArtist(artistSlug: string): Promise<CMSSong[]> 
 }
 
 export async function getSongsForRelease(releaseSlug: string): Promise<CMSSong[]> {
+  const slugs = relatedImportedReleaseSlugs(releaseSlug);
   const sb = getSupabaseClient();
   if (sb) {
     const { data, error } = await sb
       .from("songs")
       .select("*")
-      .eq("release_slug", releaseSlug)
+      .in("release_slug", slugs)
       .eq("status", "published")
       .eq("is_visible", true);
-    if (!error && data) return data.map(rowToSong);
+    if (!error && data) return data.map(rowToSong).filter(s => !s.publishAt || new Date(s.publishAt) <= new Date());
     if (error) console.error("[cms] songs for release:", error.message);
   }
   return (rawSongs as CMSSong[]).filter(
-    (s) => s.releaseSlug === releaseSlug && s.status === "published" && s.isVisible
+    (s) => !!s.releaseSlug && slugs.includes(s.releaseSlug) && s.status === "published" && s.isVisible && (!s.publishAt || new Date(s.publishAt) <= new Date())
   );
 }
 
