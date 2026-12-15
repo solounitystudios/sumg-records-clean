@@ -22,6 +22,7 @@ export default async function YouTubeOverviewPage() {
     .reduce((s, c) => s + c.uploadCadence, 0)
 
   const nav = [
+    { label: "Instrumental Registry", href: "/admin/youtube/instrumentals", desc: "Inventory and distribution readiness" },
     { label: "Audio Inbox",    href: "/admin/youtube/inbox",        desc: "Bulk automation pipeline" },
     { label: "Command Panel",  href: "/admin/youtube/command",      desc: "Pipeline health & calendar" },
     { label: "Monetization",   href: "/admin/youtube/monetization", desc: "Revenue, RPM & valuations" },
