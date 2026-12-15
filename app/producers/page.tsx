@@ -1,21 +1,23 @@
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { ProducerExplorer } from "@/components/home/ProducerExplorer";
 import { ProducerCard } from "@/components/cards/ProducerCard";
-import { getAllProducers } from "@/lib/cms";
+import { getAllProducers, getPublishedReleases } from "@/lib/cms";
 
 export const metadata = {
   title: "Producers",
   description:
-    "Meet the producer network behind SUMG Records — five architects of sound building environments for the artists they serve.",
+    "Meet the producer network behind SUMG Records — architects of sound building environments for the artists they serve.",
   openGraph: {
     title: "Producers — SUMG Records",
     description:
-      "Meet the producer network behind SUMG Records — five architects of sound building environments for the artists they serve.",
+      "Meet the producer network behind SUMG Records — architects of sound building environments for the artists they serve.",
   },
 };
 
 export default async function ProducersPage() {
-  const producers = await getAllProducers();
+  const [allProducers, releases] = await Promise.all([getAllProducers(), getPublishedReleases()]);
+  const producers = allProducers.filter(p => !p.status || p.status === "active");
   return (
     <>
       <Navbar />
@@ -44,6 +46,7 @@ export default async function ProducersPage() {
           </div>
         </section>
 
+        <ProducerExplorer producers={producers.map(p=>({slug:p.slug,name:p.name,specialty:p.specialty,signature:p.signature,releases:releases.filter(r=>r.producerSlugs?.includes(p.slug)).map(r=>({slug:r.slug,title:r.title,artistName:r.artistName}))}))}/>
         <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
           {producers.length === 0 && (
             <p className="text-white/20 italic text-sm">No producers yet.</p>
