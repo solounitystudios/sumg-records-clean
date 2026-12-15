@@ -78,11 +78,11 @@ async function claimNextJob(): Promise<RenderJob | null> {
 
 // ─── Poll tick ────────────────────────────────────────────────────────────────
 
-async function tick(): Promise<void> {
+async function tick(): Promise<boolean> {
   await recoverStuckJobs()
 
   const job = await claimNextJob()
-  if (!job) return
+  if (!job) return false
 
   console.log(`[worker] Rendering job ${job.id} — "${job.title ?? "Untitled"}"`)
   await log(job.id, null, "info", `[render-worker] claimed job "${job.title ?? "Untitled"}"`)
@@ -95,12 +95,23 @@ async function tick(): Promise<void> {
     console.error(`[worker] ✗ ${job.id} failed: ${msg}`)
     // renderJob already marked the DB row as failed — just log here
   }
+  return true
 }
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
 
 async function run(): Promise<void> {
   await log(null, null, "info", "[render-worker] started")
+  // Optional bounded execution for existing authorized batch compute. Default polling is unchanged.
+  const batch = process.env.WORKER_BATCH_LIMIT
+  if (batch !== undefined) {
+    const limit = Number(batch)
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new Error("WORKER_BATCH_LIMIT must be an integer from 1 to 20")
+    let processed = 0
+    while (processed < limit && await tick()) processed++
+    await log(null, null, "info", `[render-worker] bounded batch finished: ${processed} attempted`)
+    return
+  }
   console.log("[worker] polling…")
 
   while (true) {
