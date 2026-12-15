@@ -6,6 +6,9 @@ import { log } from "./logger"
 
 const POLL_INTERVAL_MS      = parseInt(process.env.WORKER_POLL_INTERVAL_MS    ?? "10000", 10)
 const RENDER_TIMEOUT_MINUTES = parseInt(process.env.RENDER_TIMEOUT_MINUTES ?? "30",    10)
+const targetJobId=process.env.WORKER_TARGET_JOB_ID
+const motionAssetId=process.env.WORKER_VISUAL_ASSET_ID
+if((targetJobId||motionAssetId)&&(!targetJobId||process.env.WORKER_BATCH_LIMIT!=="1"))throw new Error("Targeted rendering requires a target job and batch limit 1")
 
 // ─── Startup ──────────────────────────────────────────────────────────────────
 
@@ -54,10 +57,12 @@ async function recoverStuckJobs(): Promise<void> {
 
 async function claimNextJob(): Promise<RenderJob | null> {
   // Fetch oldest waiting job
-  const { data: rows, error: queueError } = await supabase
+  let query=supabase
     .from("yt_upload_jobs")
     .select("id, title, producer_slug, asset_id, thumbnail_asset_id, accent_color")
     .eq("status", "needs_render")
+  if(targetJobId)query=query.eq("id",targetJobId)
+  const { data: rows, error: queueError }=await query
     .order("created_at", { ascending: true })
     .limit(1)
 
@@ -113,6 +118,7 @@ async function run(): Promise<void> {
     let processed = 0
     while (processed < limit && await tick()) processed++
     await log(null, null, "info", `[render-worker] bounded batch finished: ${processed} attempted`)
+    if(targetJobId&&processed===0)throw new Error("Target job not available for render")
     return
   }
   console.log("[worker] polling…")
