@@ -39,3 +39,12 @@
 - No production deployment until checks and review pass.
 
 This roadmap adapts the Visual Technology Master Encyclopedia; it is a project-specific implementation guide, not a claim that the full registry is installed.
+
+## Phase 2 — public discovery (implemented on this branch)
+
+- /vault: independent interactive gallery and list view with search, artist and format filters, selection inspector, pagination, and real release-detail links. The regular /releases route remains untouched because PR #29 owns its pending browse changes.
+- /artists: selectable artist worlds use existing public portraits and bios, an editorial color palette, SVG geometry, and published release counts. Existing profile routes remain authoritative.
+- /producers: selectable catalog credit visualizer shows explicitly linked release-level producer credits only; zero links is not evidence of zero career credits. Existing profile pages remain available.
+- Native React, SVG, CSS and Tailwind were selected for these screens instead of adding GSAP, Three.js or a graph library without a demonstrated need. The homepage already uses WebGL/GLSL. Advanced libraries remain optional future candidates.
+- Do not merge PR #32 before reconciling the overlapping app/page.tsx changes in PRs #29 and #30. Preserve B.O.B. spotlight and existing release availability fixes; no force pushes.
+- QA: test empty data, missing covers, filters, pagination, selected card, mobile portrait/landscape, keyboard focus, credit counts and navigation. No new dependencies or database changes.
