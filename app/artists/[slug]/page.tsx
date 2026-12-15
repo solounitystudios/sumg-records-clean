@@ -1,3 +1,4 @@
+import { ArtistPortrait } from "@/components/site/ArtistPortrait";
 import { zysonFacebook } from "@/lib/catalog/verified";
 import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -73,19 +74,16 @@ export default async function ArtistPage({ params }: Props) {
         <section className="relative overflow-hidden border-b border-[#6c5139] bg-[radial-gradient(ellipse_at_top_right,#3b2620,#0e0b0a_70%)] pt-24 pb-10 sm:pt-32">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
             <Link href="/artists" className="sumg-site-focus inline-flex min-h-11 items-center text-sm font-semibold text-[#f3d8b0]">← All artists</Link>
-            <div className="mt-5 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)] lg:gap-16">
-              <div>
+            <div className="mt-5 grid min-w-0 items-center gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:gap-12">
+              <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#e7c3a2]">{artist.genre || "SUMG roster"}</p>
-                <h1 className="mt-3 break-words text-5xl font-black leading-none tracking-tighter text-white sm:text-7xl">{artist.name}</h1>
+                <h1 className="mt-3 break-words text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[1.05] tracking-tighter text-white">{artist.name}</h1>
                 {artist.bio && <p className="mt-5 max-w-xl text-base leading-relaxed text-[#e6d7c9]">{artist.bio}</p>}
                 <dl className="mt-7 flex flex-wrap gap-8 border-y border-white/20 py-4"><div><dt className="text-sm text-white/75">Catalog releases</dt><dd className="text-3xl font-bold text-white">{releases.length}</dd></div><div><dt className="text-sm text-white/75">Catalog songs</dt><dd className="text-3xl font-bold text-white">{songs.length}</dd></div></dl>
                 <div className="mt-5 flex flex-wrap gap-2"><a href={releases.length ? "#artist-discography" : "/releases"} className="sumg-site-focus inline-flex min-h-12 items-center bg-[#f3d8b0] px-4 text-sm font-bold text-[#211410]">Explore discography</a>{SOCIAL_META.filter(({key})=>artist.socialLinks?.[key]).map(({key,label})=><a key={key} href={artist.socialLinks?.[key]} target="_blank" rel="noopener noreferrer" className="sumg-site-focus inline-flex min-h-12 items-center border border-white/35 px-4 text-sm font-semibold text-white hover:border-[#f3d8b0]">{label} ↗</a>)}</div>
               </div>
-              <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-[#8a6849] bg-[#201815]">
-                {artist.heroImageUrl || artist.profileImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={artist.heroImageUrl || artist.profileImageUrl} alt={artist.name} className="absolute inset-0 h-full w-full object-cover object-[50%_28%]" />
-                ):<div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse,#5a3b37,#171014)] p-6"><svg aria-hidden="true" viewBox="0 0 300 250" className="absolute inset-0 h-full w-full opacity-30" fill="none">{Array.from({length:10},(_,i)=><ellipse key={i} cx="150" cy="125" rx={25+i*12} ry={20+i*9} stroke="#e8bf92"/>)}</svg><div className="relative text-center"><p className="break-words text-4xl font-black text-[#f3d8b0] sm:text-6xl">{artist.name}</p><p className="mt-3 text-xs uppercase tracking-widest text-white/80">Artist typography / SUMG</p></div></div>}
+              <div className="min-w-0 overflow-hidden rounded-xl border border-[#8a6849] bg-[#110e0e]">
+                <ArtistPortrait image={artist.profileImageUrl || artist.heroImageUrl} name={artist.name}/>
               </div>
             </div>
           </div>
@@ -108,7 +106,7 @@ export default async function ArtistPage({ params }: Props) {
           <section id="artist-discography" className="scroll-mt-24 py-14 border-b border-white/15">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               <p className="text-3xl font-bold text-white mb-8">Discography</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
                 {releases.map((r) => (
                   <Link key={r.id} href={`/releases/${r.slug}`}>
                     <ReleaseCard release={r} />
