@@ -1,3 +1,4 @@
+import { TrackNotes } from "@/components/site/TrackNotes";
 import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -168,6 +169,7 @@ export default async function ReleasePage({ params }: Props) {
                         {slug === bobSlug && song.trackNumber && <p className="text-xs leading-relaxed text-white/75">
                           {bobCredits(song.trackNumber).map(c => c.name + " · " + c.role).join(" / ")}
                         </p>}
+                        <TrackNotes song={song} compact />
                       </div>
                       <div className="col-start-2 flex flex-wrap items-center gap-3 sm:col-start-3 sm:justify-end">
                         <AudioPlayButton audioUrl={song.audioUrl} />
