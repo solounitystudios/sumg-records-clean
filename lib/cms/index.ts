@@ -1,3 +1,4 @@
+import { publicReleaseIndex, reconcileRelease } from "../catalog/verified-release-reconciliation";
 import { createClient } from "@supabase/supabase-js";
 import { CMSArtist, CMSBrand, CMSProducer, CMSRelease, CMSSong } from "@/lib/types";
 import { rowToArtist, rowToProducer, rowToBrand, rowToRelease, rowToSong } from "./mappers";
@@ -25,21 +26,21 @@ export async function getPublishedReleases(): Promise<CMSRelease[]> {
       .eq("status", "published")
       .eq("is_visible", true);
     if (!error && data) {
-      return data
+      return publicReleaseIndex(data
         .map(rowToRelease)
         .filter((r) => {
           if (!r.publishAt) return true;
           return new Date(r.publishAt) <= new Date();
-        });
+        }));
     }
     if (error) console.error("[cms] releases:", error.message);
   }
-  return (rawReleases as CMSRelease[])
+  return publicReleaseIndex((rawReleases as CMSRelease[])
     .filter((r) => r.status === "published" && r.isVisible)
     .filter((r) => {
       if (!r.publishAt) return true;
       return new Date(r.publishAt) <= new Date();
-    });
+    }));
 }
 
 export async function getReleaseBySlug(slug: string): Promise<CMSRelease | undefined> {
@@ -52,12 +53,16 @@ export async function getReleaseBySlug(slug: string): Promise<CMSRelease | undef
       .eq("status", "published")
       .eq("is_visible", true)
       .maybeSingle();
-    if (!error && data) return rowToRelease(data);
+    if (!error && data) {
+      const release = rowToRelease(data);
+      return !release.publishAt || new Date(release.publishAt) <= new Date() ? reconcileRelease(release) : undefined;
+    }
     if (error) console.error("[cms] release by slug:", error.message);
   }
-  return (rawReleases as CMSRelease[]).find(
-    (r) => r.slug === slug && r.status === "published" && r.isVisible
+  const release = (rawReleases as CMSRelease[]).find(
+    (r) => r.slug === slug && r.status === "published" && r.isVisible && (!r.publishAt || new Date(r.publishAt) <= new Date())
   );
+  return release ? reconcileRelease(release) : undefined;
 }
 
 export async function getArtistReleases(artistSlug: string): Promise<CMSRelease[]> {
@@ -70,12 +75,12 @@ export async function getArtistReleases(artistSlug: string): Promise<CMSRelease[
       .eq("status", "published")
       .eq("is_visible", true);
     if (!error && data) {
-      return data
+      return publicReleaseIndex(data
         .map(rowToRelease)
         .filter((r) => {
           if (!r.publishAt) return true;
           return new Date(r.publishAt) <= new Date();
-        });
+        }));
     }
     if (error) console.error("[cms] artist releases:", error.message);
   }
@@ -85,7 +90,7 @@ export async function getArtistReleases(artistSlug: string): Promise<CMSRelease[
       if (!r.publishAt) return true;
       return new Date(r.publishAt) <= new Date();
     });
-  return published.filter((r) => r.artistSlug === artistSlug);
+  return publicReleaseIndex(published.filter((r) => r.artistSlug === artistSlug));
 }
 
 // ─── Artists ─────────────────────────────────────────────────────────────────
