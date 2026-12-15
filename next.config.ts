@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "is1-ssl.mzstatic.com", pathname: "/image/thumb/**" },
       {
         protocol: "https",
         hostname: "*.supabase.co",
