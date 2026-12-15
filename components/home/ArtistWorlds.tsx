@@ -2,30 +2,33 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArtistPortrait } from "@/components/site/ArtistPortrait";
 
 export type ArtistWorld = { slug: string; name: string; genre: string; bio: string; image?: string; releaseCount: number };
-const palette = ["#e6be77","#c7a2bb","#94b7bd","#d99f89","#b6c5a0"];
+const palette:Record<string,string>={turkz:"#e6be77",zyson:"#c7a2bb",sorin:"#94b7bd","lysandra-noir":"#d99fba",marrick:"#b6c5a0"};
+const color=(slug:string)=>palette[slug]??"#e6be77";
 
-export function ArtistWorlds({ artists }: { artists: ArtistWorld[] }) {
-  const [slug,setSlug]=useState("");
-  const selected=artists.find(a=>a.slug===slug)??artists[0];
-  if (!selected) return null;
-  const accent=palette[artists.indexOf(selected)%palette.length];
-  return <section aria-label="Artist worlds" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">
-    <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e6be77]">SUMG / Artist worlds</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">Choose your world.</h2><p className="mt-3 text-sm text-white/70">Select an artist to explore their identity and published catalog.</p></div>
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl border border-white/15 p-6 sm:min-h-[450px] sm:p-10" style={{background:"radial-gradient(ellipse at 75% 20%,"+accent+"40,#101010 70%)"}}>
-        {selected.image && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center opacity-55" style={{backgroundImage:"url("+JSON.stringify(selected.image)+")"}}/>}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/50 to-transparent"/>
-        <svg aria-hidden="true" viewBox="0 0 300 300" className="absolute right-0 top-0 -z-10 h-2/3 w-2/3 opacity-30" fill="none">{Array.from({length:12},(_,i)=><circle key={i} cx="150" cy="150" r={25+i*10} stroke={accent} strokeDasharray={i%2?"3 5":undefined}/>)}</svg>
-        <div aria-live="polite"><p className="text-sm font-semibold" style={{color:accent}}>{selected.genre || "SUMG artist"}</p><h3 className="mt-3 break-words text-5xl font-black tracking-tighter sm:text-7xl">{selected.name}</h3><p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85">{selected.bio}</p><p className="mt-4 text-sm text-white/80">{selected.releaseCount} published {selected.releaseCount===1?"release":"releases"} in catalog</p></div>
-        <Link href={"/artists/"+encodeURIComponent(selected.slug)} className="mt-6 inline-flex min-h-12 w-fit items-center rounded-lg px-5 text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-white" style={{background:accent}}>Enter artist world ↗</Link>
-      </div>
-      <div className="grid content-start grid-cols-2 gap-2 lg:grid-cols-1">
-        {artists.map((a,i)=><button key={a.slug} type="button" aria-pressed={a.slug===selected.slug} onClick={()=>setSlug(a.slug)} className={"flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-[#e6be77] "+(a.slug===selected.slug?"border-[#e6be77] bg-[#241b12]":"border-white/15 bg-[#111]")}>
-          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold" style={{color:palette[i%palette.length],borderColor:palette[i%palette.length]}}>{a.name.charAt(0)}</span><span className="min-w-0"><span className="block break-words text-sm font-semibold">{a.name}</span><span className="block text-xs text-white/65">{a.genre}</span></span>
-        </button>)}
-      </div>
+export function ArtistWorlds({artists}:{artists:ArtistWorld[]}){
+ const [slug,setSlug]=useState("");
+ const selected=artists.find(a=>a.slug===slug)??artists[0];
+ if(!selected)return null;
+ const accent=color(selected.slug);
+ return <section id="artist-worlds" aria-labelledby="artist-worlds-title" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-10 lg:px-10">
+  <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e6be77]">SUMG / Artist worlds</p><h2 id="artist-worlds-title" className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">Choose your world.</h2><p className="mt-3 text-base text-white/80">Select an artist to explore their identity and published catalog.</p></div>
+  <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_15rem]">
+   <div aria-label="Select artist" className="order-first grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:order-last xl:grid-cols-1">
+    {artists.map(a=><button key={a.slug} type="button" aria-pressed={a.slug===selected.slug} onClick={()=>setSlug(a.slug)} className={"sumg-site-focus flex min-h-16 min-w-0 items-center gap-2 rounded-lg border p-2.5 text-left sm:gap-3 "+(a.slug===selected.slug?"border-[#e6be77] bg-[#241b12]":"border-white/20 bg-[#151313]")}>
+      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border" style={{borderColor:color(a.slug)}}>{a.image?<ArtistPortrait image={a.image} name={a.name} accent={color(a.slug)} thumbnail/>:<span className="grid h-full place-items-center text-sm font-bold" style={{color:color(a.slug)}}>{a.name[0]}</span>}</span>
+      <span className="min-w-0"><span className="block break-words text-sm font-semibold text-white">{a.name}</span>{a.genre&&<span className="mt-1 block text-xs text-white/75">{a.genre}</span>}</span>
+    </button>)}
+   </div>
+   <article className="grid min-w-0 items-stretch overflow-hidden rounded-xl border border-white/20 bg-[#171311] sm:grid-cols-[minmax(0,.85fr)_minmax(0,1fr)]" style={{borderColor:accent+"70"}}>
+    <div className="relative min-w-0 bg-[#110e0e]"><ArtistPortrait key={selected.slug} image={selected.image} name={selected.name} accent={accent}/></div>
+    <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7 lg:p-9" style={{background:"radial-gradient(ellipse at top right,"+accent+"18,#171311 70%)"}}>
+     <div aria-live="polite"><p className="text-xs font-bold uppercase tracking-wider" style={{color:accent}}>{selected.genre||"SUMG artist"}</p><h3 className="mt-3 break-words text-4xl font-black tracking-tighter text-white lg:text-6xl">{selected.name}</h3>{selected.bio&&<p className="mt-4 text-base leading-relaxed text-white/85">{selected.bio}</p>}<p className="mt-5 border-t border-white/20 pt-4 text-sm text-white/85">{selected.releaseCount} published {selected.releaseCount===1?"release":"releases"} in catalog</p></div>
+     <Link href={"/artists/"+encodeURIComponent(selected.slug)} className="sumg-site-focus mt-5 inline-flex min-h-12 w-fit items-center rounded px-5 text-sm font-bold text-black" style={{background:accent}}>Enter artist world ↗</Link>
     </div>
-  </section>;
+   </article>
+  </div>
+ </section>;
 }
