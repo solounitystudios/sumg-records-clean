@@ -20,3 +20,11 @@ One media control plane, existing queue + isolated tenant/channel/brand identifi
 
 ## Release gates
 1. Verify all latest CI and preview pages. 2. Verify approved audio, thumbnail and intended channel. 3. Run a single bounded render on authorized capacity; confirm MP4 duration, audio, file and job status. 4. Test OAuth and one private upload, compare ID with Studio, check thumbnail and rights. 5. Review duplicate protection, daily quota and public publication approval. 6. Scale gradually. No new spending or subscriptions authorized by this document.
+
+## Follow-up: instrumental analysis and renderer hardening
+- Existing inbox scorer now bounds downloads to 50 MB and 30 seconds, restricts input to the configured SUMG Supabase storage origin, stores SHA-256 for exact-file comparison, and labels BPM/key as embedded tags, not signal-derived estimates. Vocal presence and rights remain unverified. Scoring is heuristic, not predicted audience performance. High-score auto-approval is disabled; review is required.
+- Job creation fails if the producer has no active authorized channel or a reviewed title. Existing archive/approval and private-only upload policies remain.
+- Renderer uses 24 fps H.264/AAC and a neutral SUMG label instead of an unsupported FREE BEAT claim; bounded FFmpeg timeout, unique temporary directories, download timeouts, and conditional completion receipts. Interrupted renders are quarantined for review rather than silently retried.
+- Local synthetic smoke test: FFmpeg output H.264 1920x1080 at 24 fps, AAC, 3.000 seconds. This is not an actual SUMG recording or an end-to-end worker/upload test.
+- Database inspection still shows 10 audio candidates (2 NightWire, 8 unassigned); existing inbox asset_id index is nonunique. Transactional intake deduplication and per-channel quota enforcement are remaining gates. SHA-256 matches exact file bytes only; acoustic fingerprinting and measured BPM/key/vocal detection are separate future steps. Do not treat tags or technical scores as authorship, commercial clearance or registration approval.
+- Existing storage and public URL policy is unchanged; confirm approved assets and private storage access before production rendering. No Railway compute activation, database writes, publication or distribution registrations performed.
