@@ -103,7 +103,7 @@ export function CinematicHero({ releases, artistCount, producerCount, brandCount
           <h1 id="sumg-hero-title" className="text-[clamp(3.4rem,8vw,7.5rem)] font-black leading-[.88] tracking-[-.07em] text-white">Sound.<br/><span className="text-[#e6be77]">Vision.</span><br/>Culture.</h1>
           <p className="mt-7 max-w-md text-base leading-relaxed text-white/70">Discover the artists, records and creative worlds behind SUMG. Explore the catalog, find your next favorite release and get closer to the sound.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/releases" className="inline-flex min-h-12 items-center bg-[#e6be77] px-6 text-sm font-bold text-black hover:bg-[#f5d69f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore music ↗</Link>
+            <Link href="/vault" className="inline-flex min-h-12 items-center bg-[#e6be77] px-6 text-sm font-bold text-black hover:bg-[#f5d69f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore the Vault ↗</Link>
             <Link href="/artists" className="inline-flex min-h-12 items-center border border-white/30 px-6 text-sm font-semibold text-white hover:border-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Meet the artists</Link>
           </div>
           <dl className="mt-10 grid max-w-sm grid-cols-3 gap-3 border-t border-white/15 pt-6">
