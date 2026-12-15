@@ -1,3 +1,4 @@
+import { TrackNotes } from "@/components/site/TrackNotes";
 import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { bobSlug } from "@/lib/catalog/verified";
 import { verifiedRecordingLink } from "@/lib/catalog/listening";
@@ -143,6 +144,8 @@ export default async function SongPage({ params }: Props) {
             {officialApple && <OfficialListening links={[{ name: "Apple Music", href: officialApple }]} label="Listen to this exact track on Apple Music" />}
           </div>
         </section>
+
+        <TrackNotes song={song} />
 
         {/* Audio player */}
         {song.audioUrl && (
