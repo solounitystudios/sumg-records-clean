@@ -60,7 +60,7 @@ export default async function EngineAdminPage({ searchParams }: Props) {
         </Link>
         <h1 className="text-lg font-semibold">Upload Engine</h1>
         <p className="text-xs text-white/35 mt-1">
-          Process pending jobs into real YouTube uploads.
+          Process due scheduled jobs into private YouTube uploads. Pending jobs must first be scheduled. Public release is a separate reviewed action.
         </p>
       </div>
 
