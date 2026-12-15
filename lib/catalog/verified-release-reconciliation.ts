@@ -23,9 +23,9 @@ export function reconcileRelease(r: CMSRelease): CMSRelease {
   return {...r, releaseDate:g.date, coverArtUrl:r.coverArtUrl?.trim() || g.art,
     ...(parent ? {type:g.type,appleMusicAlbumId:r.appleMusicAlbumId || g.id,appleMusicUrl:r.appleMusicUrl || g.url} : {})};
 }
-export function sortReleases<T extends { releaseDate:string; slug:string }>(rows: readonly T[]): T[] {
+export function sortReleases<T extends { releaseDate:string; slug:string }>(rows: readonly T[], order: "newest" | "oldest" = "newest"): T[] {
   const key=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s??"") && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s ? s : "";
-  return [...rows].sort((a,b)=>key(b.releaseDate).localeCompare(key(a.releaseDate)) || a.slug.localeCompare(b.slug));
+  return [...rows].sort((a,b)=>{ const x=key(a.releaseDate), y=key(b.releaseDate); return Number(!!y)-Number(!!x) || (order==="newest"?y.localeCompare(x):x.localeCompare(y)) || a.slug.localeCompare(b.slug); });
 }
 export function publicReleaseIndex(rows: CMSRelease[]): CMSRelease[] {
   const activeGroups=groups.filter(g=>rows.some(r=>r.slug===g.slug && matchesArtist(r,g.artist) && (r.releaseDate===legacyDate || r.releaseDate===g.date)));
