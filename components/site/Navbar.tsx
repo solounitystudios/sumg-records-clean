@@ -81,7 +81,7 @@ export function Navbar() {
         </a>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden xl:flex items-center gap-4">
           {navLinks.map((link) => (
             <a
               key={link.label}
@@ -94,7 +94,7 @@ export function Navbar() {
         </nav>
 
         {/* Desktop right cluster */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden xl:flex items-center gap-4">
           <a
             href="/contact"
             className="text-[10px] tracking-[0.2em] uppercase text-white/30 hover:text-white/70 transition-colors duration-300"
@@ -128,7 +128,7 @@ export function Navbar() {
 
         {/* Mobile menu toggle */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-3 -mr-3"
+          className="xl:hidden flex flex-col gap-1.5 p-3 -mr-3"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
@@ -149,7 +149,8 @@ export function Navbar() {
 
     {/* Mobile full-screen overlay — fixed to viewport so content is never clipped */}
     <div
-      className={`fixed inset-x-0 top-16 bottom-0 z-40 md:hidden overflow-y-auto bg-black/95 transition-opacity duration-300 ${
+      inert={!menuOpen}
+      className={`fixed inset-x-0 top-16 bottom-0 z-40 xl:hidden overflow-y-auto bg-black/95 transition-opacity duration-300 ${
         menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
@@ -171,6 +172,7 @@ export function Navbar() {
         >
           Listen Now
         </a>
+        <button type="button" onClick={() => { closeMenu(); openCart(); }} className="mt-2 min-h-12 border border-white/20 text-sm text-white">Open cart ({itemCount})</button>
       </nav>
     </div>
     </>

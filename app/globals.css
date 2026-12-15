@@ -110,3 +110,10 @@ html {
   .delay-700 { animation-delay: 700ms; }
   .delay-800 { animation-delay: 800ms; }
 }
+
+/* Site-wide motion accessibility, including existing animated roster ticker. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .animate-fade-in, .animate-fade-in-up, .animate-slide-in-left,
+  .animate-pulse-slow, .animate-marquee { animation: none !important; }
+}

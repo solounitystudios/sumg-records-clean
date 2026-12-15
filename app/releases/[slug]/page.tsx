@@ -1,3 +1,4 @@
+import { relatedImportedReleaseSlugs } from "@/lib/catalog/verified-release-reconciliation";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +44,9 @@ export default async function ReleasePage({ params }: Props) {
   const release = await getReleaseBySlug(slug);
   if (!release) notFound();
 
+  const importedAlbum = relatedImportedReleaseSlugs(slug).length > 1;
   const linkedSongs = await getSongsForRelease(slug);
+  if (importedAlbum) linkedSongs.sort((a,b)=>a.title.localeCompare(b.title));
   const allProducers = await getAllProducers();
   const producerCredits = (release.producerSlugs ?? []).map((pSlug) => ({
     slug: pSlug,
@@ -111,6 +114,7 @@ export default async function ReleasePage({ params }: Props) {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
+                  timeZone: "UTC",
                 })}
               </p>
             )}
@@ -138,7 +142,7 @@ export default async function ReleasePage({ params }: Props) {
         {linkedSongs.length > 0 && (
           <section className="py-20 border-b border-white/5">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
-              <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-8">Tracklist</p>
+              <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-8">{importedAlbum ? "Catalog songs · alphabetical" : "Tracklist"}</p>
               <div className="space-y-0 max-w-2xl">
                 {linkedSongs.map((song, i) => (
                   <Link
@@ -147,7 +151,7 @@ export default async function ReleasePage({ params }: Props) {
                     className="flex items-center gap-5 py-4 border-b border-white/[0.05] group hover:bg-white/[0.025] hover:border-white/[0.08] px-3 transition-all duration-200"
                   >
                     <span className="text-[11px] font-mono text-white/20 min-w-[2rem]">
-                      {String(song.trackNumber ?? i + 1).padStart(2, "0")}
+                      {String(importedAlbum ? i + 1 : song.trackNumber ?? i + 1).padStart(2, "0")}
                     </span>
                     <AudioPlayButton audioUrl={song.audioUrl} />
                     <span className="flex-1 text-sm text-white/70 group-hover:text-white transition-colors">
