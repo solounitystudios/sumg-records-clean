@@ -39,6 +39,9 @@ jobs:
         # lib/catalog and lib/cms security suites.
         run: npm run pretest && npm test
 
+      - name: Render worker typecheck
+        run: npm ci --prefix worker && npm run typecheck --prefix worker
+
       - name: Build
         run: npm run build
         env:

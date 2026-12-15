@@ -1,8 +1,10 @@
 "use server"
 
+import { createHash } from "node:crypto"
 import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/db/supabase"
+import { getInstrumentalHistory } from "@/lib/db/instrumental-history"
 import { getInboxItemById } from "@/lib/db/audioInbox"
 import { getDNABySlug } from "@/lib/db/dna"
 import { autoScheduleAllActiveChannels } from "@/lib/youtube/scheduler"
@@ -561,6 +563,7 @@ export async function createInboxDNAPack(inboxId: string): Promise<{ ok: boolean
   const variantTitle  = item.titleVariants[item.selectedTitleIndex]?.text ?? null
   const variantThumb  = item.thumbnailVariants[item.selectedThumbnailIndex] ?? null
   const title         = item.overrideTitle || variantTitle || item.generatedTitle || "Untitled Beat"
+  if (!title?.trim()) return {ok:false,error:"Review and set a recording title first"}
   const baseDesc      = item.overrideDescription || item.generatedDescription
   const description   = item.ctaCopy ? `${baseDesc ?? ""}\n\n${item.ctaCopy}` : baseDesc
   const tags          = item.overrideTags.length > 0 ? item.overrideTags : item.generatedTags
@@ -672,14 +675,20 @@ export async function createInboxYtJob(inboxId: string): Promise<{ ok: boolean; 
   if (!item) return { ok: false, error: "Inbox item not found" }
   if (!item.producerSlug) return { ok: false, error: "No producer assigned" }
   if (item.ytJobId) return { ok: true, jobId: item.ytJobId }
+  if (item.deletedAt) return {ok:false,error:"Archived inbox item"}
+  const history=await getInstrumentalHistory([item.assetId]).catch(()=>null)
+  if(!history) return {ok:false,error:"Could not verify previous upload history"}
+  if(history.existingJobs.has(item.assetId)) return {ok:false,error:"Recording already has an upload job; reconcile it before creating another"}
 
   // Intelligent channel routing — score channels against signal data + genre
   const dnaForRouting = await getDNABySlug("producer", item.producerSlug)
   const genreFirst = (dnaForRouting?.genre_core ?? [])[0] ?? null
   const { channelId, reason: routeReason } = await routeToChannel(item.producerSlug, item.bpm, genreFirst)
+  if (!channelId) return {ok:false,error:"No active authorized channel for the assigned producer"}
 
   const variantTitle  = item.titleVariants[item.selectedTitleIndex]?.text ?? null
   const title         = item.overrideTitle || variantTitle || item.generatedTitle
+  if (!title?.trim()) return {ok:false,error:"Review and set a recording title first"}
   const baseDesc      = item.overrideDescription || item.generatedDescription
   const description   = item.ctaCopy ? `${baseDesc ?? ""}\n\n${item.ctaCopy}` : baseDesc
   const tags          = item.overrideTags.length > 0 ? item.overrideTags : item.generatedTags
@@ -1005,11 +1014,20 @@ export async function scoreAudioAsset(
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
   if (!item.assetUrl) return { ok: false, error: "No asset URL" }
+  if (item.deletedAt || !item.assetMimeType?.startsWith("audio/")) return {ok:false,error:"Only active audio inbox items can be analyzed"}
+  const maxBytes=50*1024*1024
+  if (item.assetSizeBytes && item.assetSizeBytes>maxBytes) return {ok:false,error:"Audio exceeds 50 MB web analysis limit; use offline analysis"}
 
   try {
-    const res = await fetch(item.assetUrl)
-    if (!res.ok) throw new Error(`Fetch failed: ${res.status}`)
-    const buffer = Buffer.from(await res.arrayBuffer())
+    const assetUrl=new URL(item.assetUrl)
+    const storageOrigin=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin
+    if(assetUrl.protocol!=="https:" || assetUrl.origin!==storageOrigin || !assetUrl.pathname.startsWith("/storage/v1/object/")) throw new Error("Analysis requires a SUMG storage audio URL")
+    const res = await fetch(assetUrl, {signal:AbortSignal.timeout(30_000),redirect:"error"})
+    if (!res.ok || !res.body) throw new Error(`Fetch failed: ${res.status}`)
+    const reader=res.body.getReader(); const chunks:Buffer[]=[]; let size=0
+    try { while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>maxBytes)throw new Error("Audio exceeds 50 MB analysis limit");chunks.push(Buffer.from(part.value))} } finally {await reader.cancel().catch(()=>{});reader.releaseLock()}
+    const buffer=Buffer.concat(chunks)
+    const sha256=createHash("sha256").update(buffer).digest("hex")
 
     const { parseBuffer } = await import("music-metadata")
     const meta = await parseBuffer(buffer, { mimeType: item.assetMimeType ?? "audio/mpeg" })
@@ -1021,7 +1039,7 @@ export async function scoreAudioAsset(
     const lossless     = format.lossless ?? false
     const bpm          = common.bpm ?? null
     const key          = common.key ?? null
-    const fileBytes    = item.assetSizeBytes ?? 0
+    const fileBytes    = buffer.length
 
     // Quality score (0–100) — technical fidelity
     let quality = 0
@@ -1090,9 +1108,16 @@ export async function scoreAudioAsset(
       codec:        format.codec ?? null,
       lossless,
       container:    format.container ?? null,
+      sha256,
+      file_bytes: fileBytes,
+      bpm_source: bpm === null ? "unknown" : "embedded_tag",
+      key_source: key === null ? "unknown" : "embedded_tag",
+      vocal_presence: "unverified",
+      rights_status: "unverified",
+      scoring_method: "metadata_heuristic_not_audience_prediction",
     }
 
-    await supabase
+    const {data: savedAnalysis,error: analysisError}=await supabase
       .from("audio_inbox")
       .update({
         bpm:              bpm !== null ? Math.round(bpm * 100) / 100 : null,
@@ -1104,7 +1129,8 @@ export async function scoreAudioAsset(
         signal_data:      signalData,
         updated_at:       new Date().toISOString(),
       })
-      .eq("id", inboxId)
+      .eq("id", inboxId).is("deleted_at",null).select("id").maybeSingle()
+    if(analysisError || !savedAnalysis) throw new Error("Audio analysis was not saved")
 
     const durFmt = duration
       ? `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, "0")}`
@@ -1131,24 +1157,8 @@ export async function scoreAudioAsset(
 
 export async function bulkAutoApproveHighScore(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
-
-  if (inboxIds.length === 0) return { processed: 0, errors: [] }
-
-  const errors: string[] = []
-  let processed = 0
-
-  for (const id of inboxIds) {
-    const item = await getInboxItemById(id)
-    if (!item) { errors.push(`${id}: not found`); continue }
-    if ((item.qualityScore ?? 0) < 80) continue // silently skip low-score
-
-    const r = await approveInboxItem(id)
-    if (r.ok) processed++
-    else errors.push(`${id}: ${r.error}`)
-  }
-
-  revalidateInbox()
-  return { processed, errors }
+  // Technical quality is not evidence of rights or instrumental content.
+  return {processed:0,errors:inboxIds.length?["Review and approve recordings explicitly; technical scores cannot clear ownership."]:[]}
 }
 
 // ─── Archive / Restore / Hard-delete ─────────────────────────────────────────
