@@ -1,7 +1,8 @@
+import { ArtistWorlds } from "@/components/home/ArtistWorlds";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { ArtistCard } from "@/components/cards/ArtistCard";
-import { getAllArtists, getPublicSongCountsByArtist } from "@/lib/cms";
+import { getAllArtists, getPublicSongCountsByArtist, getPublishedReleases } from "@/lib/cms";
 
 export const metadata = {
   alternates: { canonical: "/artists" },
@@ -17,9 +18,10 @@ export const metadata = {
 };
 
 export default async function ArtistsPage() {
-  const [artists, songCounts] = await Promise.all([
+  const [artists, songCounts, releases] = await Promise.all([
     getAllArtists(),
     getPublicSongCountsByArtist(),
+    getPublishedReleases(),
   ]);
   return (
     <>
@@ -36,6 +38,7 @@ export default async function ArtistsPage() {
           </div>
         </section>
 
+        <ArtistWorlds artists={artists.map(a=>({slug:a.slug,name:a.name,genre:a.genre,bio:a.bio,image:a.heroImageUrl??a.profileImageUrl,releaseCount:releases.filter(r=>r.artistSlug===a.slug).length}))}/>
         <section className="py-10 max-w-7xl mx-auto px-6 lg:px-10">
           {artists.length === 0 && (
             <p className="text-white/20 italic text-sm">No artists yet.</p>
