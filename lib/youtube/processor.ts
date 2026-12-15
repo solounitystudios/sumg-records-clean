@@ -99,8 +99,16 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
   const chanId   = job.yt_channel_id
   const title    = job.title ?? "Untitled"
 
+  let claimedByThisRun = false
   try {
     if (!job.yt_channels || job.yt_channels.status !== "active") return { jobId, title, status: "skipped", error: "Channel inactive", simulated: false }
+    // Atomically claim the scheduled job before any external upload.
+    const { data: claimed, error: claimError } = await supabase.from("yt_upload_jobs").update({
+      status: "processing", updated_at: new Date().toISOString(),
+    }).eq("id", jobId).eq("status", "scheduled").select("id").maybeSingle()
+    if (claimError) return { jobId, title, status: "skipped", error: "Could not claim upload", simulated: false }
+    if (!claimed) return { jobId, title, status: "skipped", error: "Job already claimed or changed", simulated: false }
+    claimedByThisRun = true
     if (!job.asset_id)    throw new Error("No asset linked to this job")
     if (!job.title)       throw new Error("Job has no title")
 
@@ -117,12 +125,6 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       )
     }
 
-    // Atomically claim the scheduled job before any external upload.
-    const { data: claimed, error: claimError } = await supabase.from("yt_upload_jobs").update({
-      status: "processing", updated_at: new Date().toISOString(),
-    }).eq("id", jobId).eq("status", "scheduled").select("id").maybeSingle()
-    if (claimError) return { jobId, title, status: "skipped", error: "Could not claim upload", simulated: false }
-    if (!claimed) return { jobId, title, status: "skipped", error: "Job already claimed or changed", simulated: false }
     await addLog(jobId, chanId, "info", `Processing: "${title}" (${asset.filename})`)
 
     const token = await getValidToken(chanId!)
@@ -135,15 +137,15 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       privacy:     "private",
     })
 
-    const { error: markUploadedErr } = await supabase.from("yt_upload_jobs").update({
+    const { data: savedUpload, error: markUploadedErr } = await supabase.from("yt_upload_jobs").update({
       status:        "uploaded",
       yt_video_id:   result.videoId,
       yt_video_url:  result.videoUrl,
       uploaded_at:   new Date().toISOString(),
       updated_at:    new Date().toISOString(),
       error_message: null,
-    }).eq("id", jobId).eq("status", "processing")
-    if (markUploadedErr) {
+    }).eq("id", jobId).eq("status", "processing").select("id").maybeSingle()
+    if (markUploadedErr || !savedUpload) {
       await addLog(jobId, chanId, "error", "YouTube returned a video ID but the database could not record it; reconcile before retry", { videoId: result.videoId })
       return { jobId, title, status: "failed", videoId: result.videoId, videoUrl: result.videoUrl, error: "Upload exists; database reconciliation required", simulated: false }
     }
@@ -159,13 +161,14 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
 
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
+    if (!claimedByThisRun) return { jobId, title, status: "skipped", error: message, simulated: false }
     const newRetryCount = (job.retry_count ?? 0) + 1
     const { error: markFailedErr } = await supabase.from("yt_upload_jobs").update({
       status:        "failed",
       error_message: message,
       retry_count:   newRetryCount,
       updated_at:    new Date().toISOString(),
-    }).eq("id", jobId).in("status", ["scheduled", "processing"])
+    }).eq("id", jobId).eq("status", "processing")
     if (markFailedErr) console.error("[processor] mark failed:", markFailedErr.message, markFailedErr.details)
     const exhausted = newRetryCount >= MAX_RETRIES
     await addLog(jobId, chanId, "error",
