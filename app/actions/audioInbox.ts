@@ -559,7 +559,6 @@ export async function createInboxDNAPack(inboxId: string): Promise<{ ok: boolean
 
   const dna = await getDNABySlug("producer", item.producerSlug)
 
-  if (!channelId) return {ok:false,error:"No active authorized channel for the assigned producer"}
   const variantTitle  = item.titleVariants[item.selectedTitleIndex]?.text ?? null
   const variantThumb  = item.thumbnailVariants[item.selectedThumbnailIndex] ?? null
   const title         = item.overrideTitle || variantTitle || item.generatedTitle || "Untitled Beat"
@@ -681,9 +680,11 @@ export async function createInboxYtJob(inboxId: string): Promise<{ ok: boolean; 
   const dnaForRouting = await getDNABySlug("producer", item.producerSlug)
   const genreFirst = (dnaForRouting?.genre_core ?? [])[0] ?? null
   const { channelId, reason: routeReason } = await routeToChannel(item.producerSlug, item.bpm, genreFirst)
+  if (!channelId) return {ok:false,error:"No active authorized channel for the assigned producer"}
 
   const variantTitle  = item.titleVariants[item.selectedTitleIndex]?.text ?? null
   const title         = item.overrideTitle || variantTitle || item.generatedTitle
+  if (!title?.trim()) return {ok:false,error:"Review and set a recording title first"}
   const baseDesc      = item.overrideDescription || item.generatedDescription
   const description   = item.ctaCopy ? `${baseDesc ?? ""}\n\n${item.ctaCopy}` : baseDesc
   const tags          = item.overrideTags.length > 0 ? item.overrideTags : item.generatedTags
