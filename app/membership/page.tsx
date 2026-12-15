@@ -57,28 +57,28 @@ export default function MembershipPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="pt-32 pb-20 border-b border-white/5">
+        <section className="pt-28 pb-10 border-b border-[#6c5139] bg-[#201710]">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">
+            <p className="text-[10px] tracking-[0.35em] uppercase text-white/75 mb-3">
               Fan Access
             </p>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-none mb-6">
               Membership
             </h1>
-            <p className="text-sm text-white/35 max-w-md leading-relaxed">
+            <p className="text-sm text-white/75 max-w-md leading-relaxed">
               Follow label news through the free Label List. Paid Inner Circle membership is separate.
             </p>
           </div>
         </section>
 
         {/* Tiers */}
-        <section className="py-24">
+        <section className="py-12">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/[0.04] max-w-4xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl">
               {TIERS.map((tier) => (
                 <div
                   key={tier.id}
-                  className={`bg-black p-10 flex flex-col gap-6 ${
+                  className={`bg-[#191511] border border-white/20 rounded-xl p-6 sm:p-10 flex flex-col gap-6 ${
                     tier.highlight ? "ring-1 ring-white/10" : ""
                   }`}
                 >
@@ -89,7 +89,7 @@ export default function MembershipPage() {
                   )}
 
                   <div>
-                    <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-2">
+                    <p className="text-[10px] tracking-[0.3em] uppercase text-white/75 mb-2">
                       {tier.name}
                     </p>
                     <p className="text-3xl font-black text-white tracking-tight">
@@ -97,7 +97,7 @@ export default function MembershipPage() {
                     </p>
                   </div>
 
-                  <p className="text-sm text-white/40 leading-relaxed">
+                  <p className="text-sm text-white/80 leading-relaxed">
                     {tier.description}
                   </p>
 
@@ -136,9 +136,9 @@ export default function MembershipPage() {
         </section>
 
         {/* FAQ */}
-        <section className="py-20 border-t border-white/5">
+        <section className="py-12 border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.3em] uppercase text-white/20 mb-10">
+            <p className="text-[10px] tracking-[0.3em] uppercase text-white/75 mb-10">
               Questions
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl">
@@ -166,7 +166,7 @@ export default function MembershipPage() {
               ].map(({ q, a }) => (
                 <div key={q}>
                   <p className="text-sm font-semibold text-white/70 mb-2">{q}</p>
-                  <p className="text-xs text-white/35 leading-relaxed">{a}</p>
+                  <p className="text-xs text-white/75 leading-relaxed">{a}</p>
                 </div>
               ))}
             </div>

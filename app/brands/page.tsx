@@ -22,19 +22,19 @@ export default async function BrandsPage() {
     <>
       <Navbar />
       <main>
-        <section className="pt-32 pb-16 border-b border-white/5">
+        <section className="pt-28 pb-10 border-b border-[#6c5139] bg-[#201710]">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">The Ecosystem</p>
+            <p className="text-[10px] tracking-[0.35em] uppercase text-white/75 mb-3">The Ecosystem</p>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-none">Brand Worlds</h1>
           </div>
         </section>
-        <section className="py-20 max-w-7xl mx-auto px-6 lg:px-10">
+        <section className="py-12 max-w-7xl mx-auto px-6 lg:px-10">
           {brands.length === 0 && (
             <p className="text-white/70 text-sm">No brand pages are open right now.</p>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {brands.map((brand) => (
-              <a key={brand.id} href={`/brands/${brand.slug}`} className="block bg-black">
+              <a key={brand.id} href={`/brands/${brand.slug}`} className="sumg-site-focus block overflow-hidden rounded-xl border border-white/20 bg-[#191511]">
                 <BrandCard brand={brand} />
               </a>
             ))}

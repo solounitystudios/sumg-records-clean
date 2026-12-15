@@ -72,8 +72,9 @@ export async function getArtistReleases(artistSlug: string): Promise<CMSRelease[
  return (await getPublishedReleases()).filter(r=>r.artistSlug===canonicalArtist(artistSlug));
 }
 
-export async function getAllArtists() {return editorialArtistRows(await getDatabaseArtists());}
-export async function getArtistBySlug(slug:string) {return (await getAllArtists()).find(a=>a.slug===canonicalArtist(slug));}
+// Public roster visibility is independent of recording credits and direct catalog profiles.
+export async function getAllArtists() {return editorialArtistRows(await getDatabaseArtists()).filter(a=>canonicalArtist(a.slug)!=='marrick');}
+export async function getArtistBySlug(slug:string) {return editorialArtistRows(await getDatabaseArtists()).find(a=>a.slug===canonicalArtist(slug));}
 async function getDatabaseArtists(): Promise<CMSArtist[]> {
   const sb = getSupabaseClient();
   if (sb) {

@@ -20,23 +20,17 @@ async function handle(req: NextRequest) {
   }
 
   try {
-    const [schedulerSummary, processorSummary, analyticsSummary] = await Promise.all([
-      autoScheduleAllActiveChannels().catch((err) => {
-        console.error("[cron] scheduler failed:", err)
-        return { channels: 0, totalScheduled: 0, results: [] }
-      }),
-      runProcessor().catch((err) => {
-        console.error("[cron] processor failed:", err)
-        return { processed: 0, uploaded: 0, failed: 0, skipped: 0, results: [], safeMode: false }
-      }),
-      runAnalyticsSync(200).catch((err) => {
-        console.error("[cron] analytics failed:", err)
-        return { videosSynced: 0, videosSkipped: 0, channelsSynced: 0, channelsSkipped: 0, errors: [String(err)] }
-      }),
-    ])
+    // Scheduling must finish before the processor can claim due jobs.
+    // Do not report a successful empty run if scheduling or uploading threw.
+    const schedulerSummary = await autoScheduleAllActiveChannels()
+    const processorSummary = await runProcessor()
+    const analyticsSummary = await runAnalyticsSync(200).catch((err) => {
+      console.error("[cron] analytics failed:", err)
+      return { videosSynced: 0, videosSkipped: 0, channelsSynced: 0, channelsSkipped: 0, errors: ["Analytics sync failed; inspect server logs"] }
+    })
 
     return NextResponse.json({
-      ok:        true,
+      ok:        processorSummary.failed === 0 && analyticsSummary.errors.length === 0,
       timestamp: new Date().toISOString(),
       scheduler: {
         channels:       schedulerSummary.channels,

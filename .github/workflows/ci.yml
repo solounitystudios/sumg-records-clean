@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, fix/live-catalog-artwork-chronology, feat/sumg-integrated-editions]
+    branches: [main, fix/live-catalog-artwork-chronology, feat/sumg-integrated-editions, feat/sumg-producer-news-polish]
   pull_request:
     branches: [main, review/sumg-owner-creative-lab, fix/live-catalog-artwork-chronology]
 

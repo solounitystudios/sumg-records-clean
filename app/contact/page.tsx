@@ -28,9 +28,9 @@ export default async function ContactPage({ searchParams }: Props) {
     <>
       <Navbar />
       <main>
-        <section className="pt-32 pb-20 border-b border-white/5">
+        <section className="pt-28 pb-10 border-b border-[#6c5139] bg-[#201710]">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-white/25 mb-3">
+            <p className="text-[10px] tracking-[0.35em] uppercase text-white/75 mb-3">
               Get in Touch
             </p>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight text-white leading-none">
@@ -39,29 +39,29 @@ export default async function ContactPage({ searchParams }: Props) {
           </div>
         </section>
 
-        <section className="py-24">
+        <section className="py-12">
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
               {/* Contact info */}
               <div>
-                <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-10">
+                <p className="text-[9px] tracking-[0.35em] uppercase text-white/75 mb-10">
                   Direct Lines
                 </p>
-                <div className="space-y-10">
+                <div className="grid gap-5 sm:grid-cols-2">
                   {[
                     { label: "General Enquiries", value: "contact@sumgrecords.com" },
                     { label: "Press & Media", value: "press@sumgrecords.com" },
                     { label: "Artist Submissions", value: "artists@sumgrecords.com" },
                     { label: "Brand Partnerships", value: "brands@sumgrecords.com" },
                   ].map((item) => (
-                    <div key={item.label} className="group">
-                      <p className="text-[9px] tracking-[0.35em] uppercase text-white/20 mb-2">
+                    <div key={item.label} className="group min-w-0 rounded-xl border border-white/20 bg-[#191511] p-4">
+                      <p className="text-[9px] tracking-[0.35em] uppercase text-white/75 mb-2">
                         {item.label}
                       </p>
                       <a
                         href={`mailto:${item.value}`}
-                        className="text-sm text-white/55 hover:text-white transition-colors duration-300"
+                        className="break-all text-sm text-white/85 hover:text-white transition-colors duration-300"
                       >
                         {item.value}
                       </a>
