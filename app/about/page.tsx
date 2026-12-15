@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { getAllArtists, getPublishedReleases } from "@/lib/cms";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 
@@ -8,7 +10,9 @@ export const metadata = {
   openGraph: { title: "About — SUMG Records", description: "An independent record label, with production credits documented release by release." },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [artists,releases]=await Promise.all([getAllArtists(),getPublishedReleases()]);
+  const albums=releases.filter(r=>r.type==='Album').length;
   return <>
     <Navbar />
     <main>
@@ -23,6 +27,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <section aria-label="Label catalog" className="mx-auto max-w-6xl px-6 pt-10"><dl className="grid grid-cols-3 gap-3">{[[artists.length,"Public artists"],[releases.length,"Catalog releases"],[albums,"Albums"]].map(([value,label])=><div key={label} className="rounded-lg border border-[#68503a] bg-[#181311] p-4 sm:p-6"><dt className="text-xs font-semibold text-[#e7c3a2] sm:text-sm">{label}</dt><dd className="mt-2 text-3xl font-black text-[#fff0de] sm:text-5xl">{value}</dd></div>)}</dl></section>
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section id="studio-approach" className="scroll-mt-24 border-t border-[#68503a] pt-5">
           <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-[#ddb48a]">How we make records</p>
@@ -41,6 +46,7 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
+      <section className="border-y border-[#68503a] bg-[#f0dfc2] text-[#231811]"><div className="mx-auto max-w-6xl px-6 py-12"><p className="text-xs font-bold uppercase tracking-widest">SUMG Editions</p><h2 className="mt-3 text-4xl font-black tracking-tight">Every record has a context.</h2><p className="mt-4 max-w-2xl text-base leading-relaxed">Explore release artwork, official listening links, documented credits and track-by-track listening guides. Our catalog distinguishes public metadata from editorial notes and artist-authored stories.</p><div className="mt-6 grid gap-3 sm:grid-cols-3">{[{href:"/releases",title:"The records",text:"Albums and singles in release order."},{href:"/artists",title:"The roster",text:"Discover the artists and their discographies."},{href:"/producers",title:"Behind the sound",text:"Explore documented production credits."}].map(x=><Link key={x.href} href={x.href} className="min-h-24 border border-[#9d7e60] p-4 hover:bg-white/30 focus-visible:outline-2"><strong>{x.title} ↗</strong><p className="mt-2 text-sm">{x.text}</p></Link>)}</div></div></section>
     </main>
     <Footer />
   </>;
