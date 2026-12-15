@@ -4,6 +4,7 @@ const footerLinks = {
   Label: [
     { label: "Artists", href: "/artists" },
     { label: "Releases", href: "/releases" },
+    { label: "The Vault", href: "/vault" },
     { label: "Songs", href: "/songs" },
     { label: "Producers", href: "/producers" },
     { label: "Merch previews", href: "/shop" },
