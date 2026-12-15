@@ -1,3 +1,4 @@
+import { CinematicHero } from "@/components/home/CinematicHero";
 import { BobReleaseSpotlight } from "@/components/site/BobReleaseSpotlight";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/site/Navbar";
@@ -6,7 +7,7 @@ import { FeaturedArtists } from "@/components/home/FeaturedArtists";
 import { ProducerNetwork } from "@/components/home/ProducerNetwork";
 import { LatestReleases } from "@/components/home/LatestReleases";
 import { VisionSection } from "@/components/home/VisionSection";
-import { getAllArtists, getPublishedReleases, getAllProducers } from "@/lib/cms";
+import { getAllArtists, getPublishedReleases, getAllProducers, getAllBrands } from "@/lib/cms";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -26,10 +27,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [artists, releases, producers] = await Promise.all([
+  const [artists, releases, producers, brands] = await Promise.all([
     getAllArtists(),
     getPublishedReleases(),
     getAllProducers(),
+    getAllBrands(),
   ]);
   return (
     <>
@@ -37,6 +39,7 @@ export default async function Home() {
 
       <main>
         <BobReleaseSpotlight hero />
+        <CinematicHero releases={releases.slice(0,12).map(({slug,title,artistName,type,coverArtUrl})=>({slug,title,artistName,type,coverArtUrl}))} artistCount={artists.length} producerCount={producers.filter(p=>!p.status||p.status==='active').length} brandCount={brands.length}/>
         <div className="sumg-index mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-6 py-5 lg:px-10" aria-label="Explore SUMG Records">
           <span>THE LABEL</span>
           <a href="#catalogue">01 / Catalogue</a><a href="#artists">02 / Roster</a>
