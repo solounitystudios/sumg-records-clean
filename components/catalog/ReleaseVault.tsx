@@ -17,8 +17,7 @@ export function ReleaseVault({ records }: { records: VaultRecord[] }) {
   const artists = [...new Map(records.map(r => [r.artistSlug, r.artistName])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
   const formats = [...new Set(records.map(r=>r.type))].sort();
   const q = search.trim().toLowerCase();
-  const sorted = sortReleases(records.filter(r=>(!artist || r.artistSlug===artist) && (!format || r.type===format) && (!q || [r.title,r.artistName,r.genre].join(" ").toLowerCase().includes(q))));
-  const results = order === "newest" ? sorted : [...sorted].sort((a,b)=>{ const valid=(d:string)=>/^\d{4}-\d{2}-\d{2}$/.test(d??"")&&!Number.isNaN(Date.parse(d)); return Number(valid(b.releaseDate))-Number(valid(a.releaseDate)) || (valid(a.releaseDate)&&valid(b.releaseDate)?a.releaseDate.localeCompare(b.releaseDate):0) || a.slug.localeCompare(b.slug); });
+  const results = sortReleases(records.filter(r=>(!artist || r.artistSlug===artist) && (!format || r.type===format) && (!q || [r.title,r.artistName,r.genre].join(" ").toLowerCase().includes(q))), order);
   const selected = results.find(r=>r.slug===selectedSlug) ?? results[0];
   const field = "min-h-12 w-full rounded-lg border border-white/20 bg-[#151515] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-[#e6be77]";
   return <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
