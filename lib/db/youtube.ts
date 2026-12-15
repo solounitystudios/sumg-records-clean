@@ -265,9 +265,11 @@ export async function getProcessableJobCount(): Promise<number> {
   const now = new Date().toISOString()
   const { count, error } = await supabase
     .from("yt_upload_jobs")
-    .select("id", { count: "exact", head: true })
-    .in("status", ["pending", "scheduled"])
-    .or(`scheduled_at.is.null,scheduled_at.lte.${now}`)
+    .select("id, yt_channels!inner(status)", { count: "exact", head: true })
+    .eq("status", "scheduled")
+    .lte("scheduled_at", now)
+    .eq("yt_channels.status", "active")
+    .lt("retry_count",5)
     .not("asset_id", "is", null)
     .not("yt_channel_id", "is", null)
   if (error) return 0
