@@ -25,8 +25,10 @@ test('release ordering and explicit badges for B.O.B. preserve exact source evid
 test('both Zyson albums and all Apple links/dates are grouped and sourced',()=>{
  assert.equal(publicVerifiedSongs().filter(s=>s.releaseSlug==='tangerine-dreams').length,16);
  assert.equal(publicVerifiedSongs().filter(s=>s.releaseSlug==='soul-in-the-cold').length,12);
- assert.equal(verifiedSingles.length,18);
+ assert.equal(verifiedSingles.length,20);
  assert.ok(publicVerifiedSongs().every(s=>s.appleMusicUrl?.startsWith('https://music.apple.com/')));
  assert.equal(canonicalizeRelease({...verifiedAlbums[0],releaseDate:'2026-05-05'}).releaseDate,'');
  assert.equal(mergedReleases([{...verifiedAlbums[1],title:'Blue Haze',slug:'blue-haze',type:'Single',releaseDate:'2026-05-05'}]).filter(r=>r.slug==='blue-haze').length,0);
 });
+
+test('every verified release has official artwork and the newest release comes first',()=>{const rows=mergedReleases([]); assert.equal(rows.length,23); assert.ok(rows.every(r=>r.coverArtUrl?.startsWith('https://is1-ssl.mzstatic.com/'))); assert.equal(rows[0].slug,'bob-beauty-over-brains'); assert.ok(rows.every((r,i)=>i===0 || rows[i-1].releaseDate>=r.releaseDate));});
