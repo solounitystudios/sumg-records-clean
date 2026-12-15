@@ -38,12 +38,13 @@ export default async function ArtistsPage() {
           </div>
         </section>
 
-        <ArtistWorlds artists={artists.map(a=>({slug:a.slug,name:a.name,genre:a.genre,bio:a.bio,image:a.heroImageUrl??a.profileImageUrl,releaseCount:releases.filter(r=>r.artistSlug===a.slug).length}))}/>
-        <section className="py-10 max-w-7xl mx-auto px-6 lg:px-10">
+        <ArtistWorlds artists={artists.map(a=>({slug:a.slug,name:a.name,genre:a.genre,bio:a.bio,image:a.profileImageUrl||a.heroImageUrl,releaseCount:releases.filter(r=>r.artistSlug===a.slug).length}))}/>
+        <section id="artist-gallery" aria-labelledby="artist-gallery-title" className="scroll-mt-24 py-10 max-w-7xl mx-auto px-6 lg:px-10">
+          <h2 id="artist-gallery-title" className="mb-5 text-2xl font-bold text-white sm:text-3xl">Artist gallery</h2>
           {artists.length === 0 && (
-            <p className="text-white/20 italic text-sm">No artists yet.</p>
+            <p className="text-white/75 italic text-sm">No artists yet.</p>
           )}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 items-stretch gap-3 sm:gap-4">
             {artists.map((artist) => (
               <ArtistCard
                 key={artist.id}
