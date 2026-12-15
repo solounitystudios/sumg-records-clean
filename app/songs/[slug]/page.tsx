@@ -1,3 +1,5 @@
+import { publishedEditorialNote } from "@/lib/catalog/published-editorial-notes";
+import { TrackNotes } from "@/components/site/TrackNotes";
 import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { bobSlug } from "@/lib/catalog/verified";
 import { verifiedRecordingLink } from "@/lib/catalog/listening";
@@ -57,6 +59,7 @@ export default async function SongPage({ params }: Props) {
   const song = await getSongBySlug(slug);
   if (!song) notFound();
   const officialApple = verifiedRecordingLink(song);
+  const labelNote = await publishedEditorialNote(song);
 
   const release = song.releaseSlug ? await getReleaseBySlug(song.releaseSlug) : undefined;
   const releaseTracks = song.releaseSlug
@@ -143,6 +146,9 @@ export default async function SongPage({ params }: Props) {
             {officialApple && <OfficialListening links={[{ name: "Apple Music", href: officialApple }]} label="Listen to this exact track on Apple Music" />}
           </div>
         </section>
+
+        <TrackNotes song={song} />
+        {labelNote && <section className="border-b border-white/15 bg-[#f0dfc2] py-12 text-[#231811]" aria-label="Reviewed label note"><div className="mx-auto max-w-4xl px-6"><p className="text-xs font-bold uppercase tracking-widest">SUMG Editions / Label notes</p><h2 className="mt-3 text-3xl font-black">{labelNote.title}</h2><p className="mt-5 whitespace-pre-wrap break-words text-base leading-relaxed">{labelNote.body}</p></div></section>}
 
         {/* Audio player */}
         {song.audioUrl && (

@@ -8,8 +8,9 @@ const fixtures = [
   { slug: "a", title: "A Moon", artistSlug: "one", artistName: "Lysandra Noir", releaseDate: "2026-06-01", type: "Single" },
 ];
 
-test("Sorts by title without treating CMS dates as verified, without mutating public catalog input", () => {
-  assert.deepEqual(releaseBrowse(fixtures).results.map((r) => r.slug), ["a", "b", "c"]);
+test("Sorts by release date with stable title ties without mutating public catalog input", () => {
+  assert.deepEqual(releaseBrowse(fixtures).results.map((r) => r.slug), ["c", "a", "b"]);
+  assert.deepEqual(releaseBrowse(fixtures,{order:"oldest"}).results.map(r=>r.slug),["a","b","c"]);
   assert.deepEqual(fixtures.map((r) => r.slug), ["b", "c", "a"]);
 });
 

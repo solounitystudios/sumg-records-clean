@@ -72,6 +72,7 @@ const NAV: NavSection[] = [
       { label: "Songs", href: "/admin/songs" },
       { label: "Releases", href: "/admin/releases" },
       { label: "Lyrics", href: "/admin/lyrics" },
+      { label: "Liner Notes Studio", href: "/admin/liner-notes" },
       { label: "Brands", href: "/admin/brands" },
     ],
   },

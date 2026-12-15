@@ -19,6 +19,7 @@ export function ReleaseCard({ release }: { release: CMSRelease }) {
         <h3 className="break-words text-sm font-semibold leading-snug text-white md:text-base">{release.title}</h3>
         <p className="flex flex-wrap gap-x-2 text-xs text-white/75">
           <span>{release.type}</span>
+          {release.releaseDate && <time dateTime={release.releaseDate}>{release.releaseDate}</time>}
           {trackCount > 1 && <span>{trackCount} tracks</span>}
         </p>
       </div>
