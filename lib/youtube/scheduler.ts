@@ -76,7 +76,7 @@ export async function getScheduleStateForChannel(channelDbId: string): Promise<C
       .from("yt_upload_jobs")
       .select("id", { count: "exact", head: true })
       .eq("yt_channel_id", channelDbId)
-      .eq("status", "scheduled")
+      .in("status", ["scheduled", "processing"])
       .gte("scheduled_at", todayStart)
       .lte("scheduled_at", todayEnd),
 
@@ -97,6 +97,8 @@ export async function getScheduleStateForChannel(channelDbId: string): Promise<C
       .order("scheduled_at", { ascending: true })
       .limit(1),
   ])
+
+  if (uploadedRes.error || scheduledRes.error || pendingRes.error || nextRes.error) return null
 
   const uploadsToday   = uploadedRes.count  ?? 0
   const scheduledToday = scheduledRes.count ?? 0
@@ -146,7 +148,8 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
   if (state.slotsRemaining <= 0)         return { channelDbId, handle, scheduled: 0, skippedReason: `At daily limit (${state.cadence}/day)` }
   if (state.pendingUnscheduled === 0)    return { channelDbId, handle, scheduled: 0, skippedReason: "No pending jobs to schedule" }
 
-  const toSchedule = Math.min(state.slotsRemaining, state.pendingUnscheduled)
+  const toSchedule = Math.min(state.slotsRemaining, state.pendingUnscheduled, Math.floor((Date.parse(utcEndOfDay())-Date.now())/60_000))
+  if (toSchedule <= 0) return {channelDbId,handle,scheduled:0,skippedReason:"No remaining safe slots today"}
 
   const { data: jobs, error } = await supabase
     .from("yt_upload_jobs")
@@ -171,14 +174,14 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
     const slotMs      = now + (i + 1) * interval * 1000
     const scheduledAt = new Date(slotMs).toISOString()
 
-    const { error: updateErr } = await supabase
+    const { data: scheduledRow, error: updateErr } = await supabase
       .from("yt_upload_jobs")
       .update({ status: "scheduled", scheduled_at: scheduledAt, updated_at: new Date().toISOString() })
       .eq("id", (jobs as Array<{ id: string }>)[i].id)
-      .eq("status", "pending")  // optimistic lock — skip if already claimed
+      .eq("status", "pending").is("scheduled_at", null).select("id").maybeSingle() // optimistic claim
 
     if (updateErr) console.error("[scheduler] job update:", updateErr.message, updateErr.details)
-    if (!updateErr) scheduledCount++
+    if (!updateErr && scheduledRow) scheduledCount++
   }
 
   // Track when we last auto-scheduled this channel
