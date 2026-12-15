@@ -1,3 +1,4 @@
+import { AlbumBooklet } from "@/components/site/AlbumBooklet";
 import { TrackNotes } from "@/components/site/TrackNotes";
 import { bobCredits } from "@/lib/catalog/bob-public-credits";
 import { notFound } from "next/navigation";
@@ -147,6 +148,7 @@ export default async function ReleasePage({ params }: Props) {
         )}
 
         {slug === bobSlug && linkedSongs.length === 12 && <BobAlbumWorld />}
+        <AlbumBooklet release={release} songs={linkedSongs} />
 
         {/* Linked songs from songs table */}
         {linkedSongs.length > 0 && (
