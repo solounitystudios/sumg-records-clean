@@ -6,6 +6,7 @@ import { execSync, spawn } from "child_process"
 import sharp from "sharp"
 import { supabase, BUCKET } from "./supabase"
 import { log } from "./logger"
+import { buildRenderArgs } from "./motion"
 
 // ─── FFmpeg detection ─────────────────────────────────────────────────────────
 
@@ -67,20 +68,9 @@ async function generatePlaceholder(title: string, producer: string, accentColor 
 
 // ─── FFmpeg runner ────────────────────────────────────────────────────────────
 
-function runFfmpeg(ffmpegPath: string, imagePath: string, audioPath: string, outputPath: string): Promise<void> {
+function runFfmpeg(ffmpegPath: string, visualPath: string, audioPath: string, outputPath: string, mode:"clip"|"waveform"): Promise<void> {
   return new Promise((resolve, reject) => {
-    const args = [
-      "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-      "-loop", "1", "-framerate", "24",
-      "-i", imagePath,
-      "-i", audioPath,
-      "-c:v", "libx264", "-preset", "fast", "-tune", "stillimage",
-      "-c:a", "aac", "-b:a", "192k",
-      "-shortest",
-      "-pix_fmt", "yuv420p",
-      "-movflags", "+faststart",
-      outputPath,
-    ]
+    const args = buildRenderArgs(visualPath,audioPath,outputPath,mode)
     const proc = spawn(ffmpegPath, args, { stdio: ["ignore", "pipe", "pipe"] })
     let stderr = ""
     let timedOut = false
@@ -171,10 +161,31 @@ export async function renderJob(job: RenderJob): Promise<void> {
       await writeFile(imagePath, buf)
     }
 
+    // Explicit single-job motion asset override; cannot bleed into other jobs.
+    let visualPath=imagePath
+    let mode:"clip"|"waveform"="waveform"
+    const motionId=process.env.WORKER_VISUAL_ASSET_ID
+    if(motionId){
+      if(process.env.WORKER_TARGET_JOB_ID!==job.id||process.env.WORKER_BATCH_LIMIT!=="1")throw new Error("Motion override requires one explicitly targeted job")
+      const {data:clip,error:clipError}=await supabase.from("assets").select("url,mime_type,status,filename,size_bytes").eq("id",motionId).single()
+      if(clipError||!clip||clip.status!=="ready"||!clip.mime_type?.startsWith("video/")||clip.filename?.startsWith("render_"))throw new Error("Select an approved standalone motion clip, not a historical rendered upload")
+      const origin=new URL(process.env.SUPABASE_URL??"").origin
+      const url=new URL(clip.url)
+      if(url.protocol!=="https:"||url.origin!==origin||!url.pathname.startsWith("/storage/v1/object/"))throw new Error("Motion clip must be stored in SUMG storage")
+      const limit=100*1024*1024
+      if(clip.size_bytes&&clip.size_bytes>limit)throw new Error("Motion clip exceeds 100 MB limit")
+      const res=await fetch(url,{signal:AbortSignal.timeout(120_000),redirect:"error"})
+      if(!res.ok||!res.body)throw new Error("Motion clip download failed")
+      const reader=res.body.getReader();const chunks:Buffer[]=[];let size=0
+      try{while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>limit)throw new Error("Motion clip exceeds 100 MB limit");chunks.push(Buffer.from(part.value))}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+      visualPath=join(tmpDir,"motion-source")
+      await writeFile(visualPath,Buffer.concat(chunks));mode="clip"
+      await log(job.id,null,"info","Using approved motion clip; its original audio is discarded")
+    }
     // 3 — ffmpeg render
     const outputPath = join(tmpDir, "output.mp4")
     await log(job.id, null, "info", "Running ffmpeg")
-    await runFfmpeg(ffmpegPath, imagePath, audioPath, outputPath)
+    await runFfmpeg(ffmpegPath, visualPath, audioPath, outputPath,mode)
 
     // 4 — Upload MP4 to storage
     const mp4Buffer   = await readFile(outputPath)
