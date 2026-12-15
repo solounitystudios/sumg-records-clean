@@ -54,11 +54,11 @@ export function EmailCapture({
   return (
     <div>
       {heading && (
-        <p className="text-[10px] tracking-[0.3em] uppercase text-white/25 mb-3">
+        <p className="text-[10px] tracking-[0.3em] uppercase text-white/75 mb-3">
           {heading}
         </p>
       )}
-      {subtext && <p className="text-xs text-white/35 mb-4">{subtext}</p>}
+      {subtext && <p className="text-xs text-white/75 mb-4">{subtext}</p>}
       <form
         onSubmit={handleSubmit}
         className={
@@ -75,12 +75,12 @@ export function EmailCapture({
           maxLength={254}
           required
           placeholder="your@email.com"
-          className="flex-1 bg-transparent border border-white/10 px-4 py-2.5 text-sm text-white placeholder-white/25 focus:border-white/30 focus:outline-none transition-colors duration-300"
+          className="min-w-0 min-h-11 flex-1 bg-transparent border border-white/30 px-4 py-2.5 text-sm text-white placeholder-white/65 focus:border-white/30 focus:outline-none transition-colors duration-300"
         />
         <button
           type="submit"
           disabled={isPending}
-          className="bg-white text-black text-[10px] tracking-[0.25em] uppercase px-6 py-2.5 hover:bg-white/90 disabled:opacity-50 transition-colors whitespace-nowrap"
+          className="min-h-11 bg-white text-black text-[10px] tracking-[0.25em] uppercase px-6 py-2.5 hover:bg-white/90 disabled:opacity-50 transition-colors whitespace-nowrap"
         >
           {isPending ? "Saving…" : "Subscribe"}
         </button>
