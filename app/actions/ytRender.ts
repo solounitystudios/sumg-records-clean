@@ -51,6 +51,8 @@ export async function requeueRenderJob(formData: FormData) {
     })
     .eq("id", jobId)
     .eq("status", "failed")
+    .ilike("error_message", "Render failed:%")
+    .is("yt_video_id", null)
 
   revalidateRenderPaths()
 }
@@ -71,6 +73,8 @@ export async function requeueAllFailedRenderJobs(formData: FormData) {
     })
     .in("id", jobIds)
     .eq("status", "failed")
+    .ilike("error_message", "Render failed:%")
+    .is("yt_video_id", null)
 
   revalidateRenderPaths()
 }
