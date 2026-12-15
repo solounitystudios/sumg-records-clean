@@ -23,26 +23,27 @@ console.log("[worker] ffmpeg OK")
 async function recoverStuckJobs(): Promise<void> {
   const cutoff = new Date(Date.now() - RENDER_TIMEOUT_MINUTES * 60_000).toISOString()
 
-  const { data: stuck } = await supabase
+  const { data: stuck, error: stuckError } = await supabase
     .from("yt_upload_jobs")
     .select("id")
     .eq("status", "rendering")
     .lt("updated_at", cutoff)
 
+  if(stuckError) throw new Error("Unable to inspect stale render jobs")
   if (!stuck?.length) return
 
   for (const row of stuck as { id: string }[]) {
-    const { error } = await supabase
+    const {data: recovered, error } = await supabase
       .from("yt_upload_jobs")
       .update({
-        status:        "needs_render",
-        error_message: `Worker timed out after ${RENDER_TIMEOUT_MINUTES}min — will retry`,
+        status:        "failed",
+        error_message: `Interrupted render after ${RENDER_TIMEOUT_MINUTES}min — inspect existing output before retry`,
         updated_at:    new Date().toISOString(),
       })
       .eq("id", row.id)
-      .eq("status", "rendering")   // optimistic lock — skip if already changed
+      .eq("status", "rendering").lt("updated_at",cutoff).select("id").maybeSingle()
 
-    if (!error) {
+    if (!error && recovered) {
       console.warn(`[worker] Recovered stuck job: ${row.id}`)
       await log(row.id, null, "warn", `Recovered from stuck rendering after ${RENDER_TIMEOUT_MINUTES}min`)
     }
@@ -53,13 +54,14 @@ async function recoverStuckJobs(): Promise<void> {
 
 async function claimNextJob(): Promise<RenderJob | null> {
   // Fetch oldest waiting job
-  const { data: rows } = await supabase
+  const { data: rows, error: queueError } = await supabase
     .from("yt_upload_jobs")
     .select("id, title, producer_slug, asset_id, thumbnail_asset_id, accent_color")
     .eq("status", "needs_render")
     .order("created_at", { ascending: true })
     .limit(1)
 
+  if(queueError) throw new Error("Unable to read render queue")
   if (!rows?.length) return null
 
   const candidate = rows[0] as RenderJob
@@ -72,7 +74,8 @@ async function claimNextJob(): Promise<RenderJob | null> {
     .eq("status", "needs_render")
     .select("id")
 
-  if (error || !claimed?.length) return null   // another worker beat us to this job
+  if (error) throw new Error("Render claim failed")
+  if (!claimed?.length) return null
   return candidate
 }
 
