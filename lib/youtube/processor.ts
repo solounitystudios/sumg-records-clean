@@ -24,9 +24,8 @@ async function addLog(
 
 // ─── Recovery: unstick jobs frozen at "processing" ────────────────────────────
 // Jobs crash mid-upload (Vercel timeout, OOM, etc.) get stuck at "processing"
-// indefinitely — fetchReadyJobs only selects pending/scheduled, so they never
-// retry on their own. After 10 minutes we treat them as failed and let the
-// normal retry counter handle re-queuing.
+// indefinitely. An interrupted upload might already exist on YouTube.
+// Quarantine it for operator reconciliation rather than risking a duplicate.
 
 const PROCESSING_TIMEOUT_MS = 10 * 60 * 1000
 
@@ -44,10 +43,10 @@ async function recoverStuckJobs(): Promise<number> {
   let recovered = 0
   for (const job of stuck as Array<{ id: string; retry_count: number }>) {
     const newRetryCount = (job.retry_count ?? 0) + 1
-    const newStatus = newRetryCount >= MAX_RETRIES ? "failed" : "pending"
+    const newStatus = "failed"
     await supabase.from("yt_upload_jobs").update({
       status:        newStatus,
-      error_message: `Recovered from stuck processing state after ${PROCESSING_TIMEOUT_MS / 60000}min timeout`,
+      error_message: `Interrupted upload: inspect YouTube Studio before retrying (${PROCESSING_TIMEOUT_MS / 60000}min timeout)`,
       retry_count:   newRetryCount,
       updated_at:    new Date().toISOString(),
     }).eq("id", job.id).eq("status", "processing")
@@ -72,16 +71,17 @@ interface RawJob {
   scheduled_at:  string | null
   status:        string
   retry_count:   number
-  yt_channels:   { channel_id: string; channel_handle: string | null; oauth_refresh_token: string | null } | null
+  yt_channels:   { channel_id: string; channel_handle: string | null; oauth_refresh_token: string | null; status: string } | null
 }
 
 async function fetchReadyJobs(): Promise<RawJob[]> {
   const now = new Date().toISOString()
   const { data, error } = await supabase
     .from("yt_upload_jobs")
-    .select("id, title, description, tags, asset_id, yt_channel_id, scheduled_at, status, retry_count, yt_channels(channel_id, channel_handle, oauth_refresh_token)")
-    .in("status", ["pending", "scheduled"])
-    .or(`scheduled_at.is.null,scheduled_at.lte.${now}`)
+    .select("id, title, description, tags, asset_id, yt_channel_id, scheduled_at, status, retry_count, yt_channels!inner(channel_id, channel_handle, oauth_refresh_token, status)")
+    .eq("status", "scheduled")
+    .lte("scheduled_at", now)
+    .eq("yt_channels.status", "active")
     .not("asset_id", "is", null)
     .not("yt_channel_id", "is", null)
     .lt("retry_count", MAX_RETRIES)
@@ -100,7 +100,7 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
   const title    = job.title ?? "Untitled"
 
   try {
-    if (!job.yt_channels) throw new Error("No channel linked to this job")
+    if (!job.yt_channels || job.yt_channels.status !== "active") return { jobId, title, status: "skipped", error: "Channel inactive", simulated: false }
     if (!job.asset_id)    throw new Error("No asset linked to this job")
     if (!job.title)       throw new Error("Job has no title")
 
@@ -117,11 +117,12 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       )
     }
 
-    // Mark processing
-    const { error: markProcessingErr } = await supabase.from("yt_upload_jobs").update({
+    // Atomically claim the scheduled job before any external upload.
+    const { data: claimed, error: claimError } = await supabase.from("yt_upload_jobs").update({
       status: "processing", updated_at: new Date().toISOString(),
-    }).eq("id", jobId)
-    if (markProcessingErr) console.error("[processor] mark processing:", markProcessingErr.message, markProcessingErr.details)
+    }).eq("id", jobId).eq("status", "scheduled").select("id").maybeSingle()
+    if (claimError) return { jobId, title, status: "skipped", error: "Could not claim upload", simulated: false }
+    if (!claimed) return { jobId, title, status: "skipped", error: "Job already claimed or changed", simulated: false }
     await addLog(jobId, chanId, "info", `Processing: "${title}" (${asset.filename})`)
 
     const token = await getValidToken(chanId!)
@@ -141,8 +142,11 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       uploaded_at:   new Date().toISOString(),
       updated_at:    new Date().toISOString(),
       error_message: null,
-    }).eq("id", jobId)
-    if (markUploadedErr) console.error("[processor] mark uploaded:", markUploadedErr.message, markUploadedErr.details)
+    }).eq("id", jobId).eq("status", "processing")
+    if (markUploadedErr) {
+      await addLog(jobId, chanId, "error", "YouTube returned a video ID but the database could not record it; reconcile before retry", { videoId: result.videoId })
+      return { jobId, title, status: "failed", videoId: result.videoId, videoUrl: result.videoUrl, error: "Upload exists; database reconciliation required", simulated: false }
+    }
 
     const { error: inboxErr } = await supabase.from("audio_inbox").update({
       status:     "uploaded",
@@ -161,7 +165,7 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
       error_message: message,
       retry_count:   newRetryCount,
       updated_at:    new Date().toISOString(),
-    }).eq("id", jobId)
+    }).eq("id", jobId).in("status", ["scheduled", "processing"])
     if (markFailedErr) console.error("[processor] mark failed:", markFailedErr.message, markFailedErr.details)
     const exhausted = newRetryCount >= MAX_RETRIES
     await addLog(jobId, chanId, "error",
