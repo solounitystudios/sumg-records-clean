@@ -4,6 +4,7 @@ import { createHash } from "node:crypto"
 import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/db/supabase"
+import { getInstrumentalHistory } from "@/lib/db/instrumental-history"
 import { getInboxItemById } from "@/lib/db/audioInbox"
 import { getDNABySlug } from "@/lib/db/dna"
 import { autoScheduleAllActiveChannels } from "@/lib/youtube/scheduler"
@@ -675,6 +676,9 @@ export async function createInboxYtJob(inboxId: string): Promise<{ ok: boolean; 
   if (!item.producerSlug) return { ok: false, error: "No producer assigned" }
   if (item.ytJobId) return { ok: true, jobId: item.ytJobId }
   if (item.deletedAt) return {ok:false,error:"Archived inbox item"}
+  const history=await getInstrumentalHistory([item.assetId]).catch(()=>null)
+  if(!history) return {ok:false,error:"Could not verify previous upload history"}
+  if(history.existingJobs.has(item.assetId)) return {ok:false,error:"Recording already has an upload job; reconcile it before creating another"}
 
   // Intelligent channel routing — score channels against signal data + genre
   const dnaForRouting = await getDNABySlug("producer", item.producerSlug)
