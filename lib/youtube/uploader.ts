@@ -5,7 +5,8 @@ export interface UploadMeta {
   description: string
   tags:        string[]
   categoryId?: string
-  privacy?:    "public" | "unlisted" | "private"
+  privacy?:    "private"
+  publishAt?:  never
 }
 
 export interface UploadResult {
@@ -32,6 +33,11 @@ export async function uploadToYouTube(
   mimeType:    string,
   meta:        UploadMeta,
 ): Promise<UploadResult> {
+  // All SUMG automatic uploads must remain private. Validate runtime callers
+  // before reading the asset or contacting YouTube. Queue time is not publish time.
+  if ((meta.privacy !== undefined && meta.privacy !== "private") || meta.publishAt !== undefined) {
+    throw new Error("Automatic YouTube uploads are private only; public or scheduled publication requires separate approval")
+  }
   if (!mimeType.startsWith("video/")) {
     throw new Error(
       `Asset MIME type "${mimeType}" cannot be uploaded to YouTube. ` +
@@ -64,7 +70,7 @@ export async function uploadToYouTube(
         categoryId:  meta.categoryId ?? "10",
       },
       status: {
-        privacyStatus: meta.privacy ?? "public",
+        privacyStatus: "private",
       },
     }),
   })
@@ -92,8 +98,13 @@ export async function uploadToYouTube(
     throw new Error(`Video upload failed (${uploadRes.status}): ${body}`)
   }
 
-  const video = (await uploadRes.json()) as { id?: string }
+  const video = (await uploadRes.json()) as { id?: string; status?: { privacyStatus?: string; publishAt?: string } }
   if (!video.id) throw new Error("YouTube response contained no video ID")
+  if (video.status?.privacyStatus !== "private" || video.status.publishAt != null) {
+    // The request might have created the video; don't mark it successfully
+    // uploaded or encourage retry until an owner checks YouTube Studio.
+    throw new Error("YouTube did not confirm a private, unscheduled video; inspect YouTube Studio before retrying")
+  }
 
   return {
     videoId:  video.id,
