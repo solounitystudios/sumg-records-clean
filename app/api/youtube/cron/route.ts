@@ -2,16 +2,11 @@ import { type NextRequest, NextResponse } from "next/server"
 import { autoScheduleAllActiveChannels } from "@/lib/youtube/scheduler"
 import { runProcessor } from "@/lib/youtube/processor"
 import { runAnalyticsSync } from "@/lib/youtube/analytics"
-
-const CRON_SECRET = process.env.CRON_SECRET ?? ""
+import { isUploadDeployment } from "@/lib/youtube/deployment"
 
 function isAuthorized(req: NextRequest): boolean {
-  if (!CRON_SECRET) return false
-
-  const auth   = req.headers.get("authorization") ?? ""
-  const secret = req.nextUrl.searchParams.get("secret") ?? ""
-
-  return auth === `Bearer ${CRON_SECRET}` || (secret !== "" && secret === CRON_SECRET)
+  const secret = process.env.CRON_SECRET
+  return !!secret?.trim() && req.headers.get("authorization") === `Bearer ${secret}`
 }
 
 async function handle(req: NextRequest) {
@@ -19,24 +14,17 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  if (!isUploadDeployment()) {
+    return NextResponse.json({ ok: false, error: "YouTube processing disabled for this deployment" }, { status: 403 })
+  }
+
   try {
-    const [schedulerSummary, processorSummary, analyticsSummary] = await Promise.all([
-      autoScheduleAllActiveChannels().catch((err) => {
-        console.error("[cron] scheduler failed:", err)
-        return { channels: 0, totalScheduled: 0, results: [] }
-      }),
-      runProcessor().catch((err) => {
-        console.error("[cron] processor failed:", err)
-        return { processed: 0, uploaded: 0, failed: 0, skipped: 0, results: [], safeMode: false }
-      }),
-      runAnalyticsSync(200).catch((err) => {
-        console.error("[cron] analytics failed:", err)
-        return { videosSynced: 0, videosSkipped: 0, channelsSynced: 0, channelsSkipped: 0, errors: [String(err)] }
-      }),
-    ])
+    const schedulerSummary = await autoScheduleAllActiveChannels()
+    const processorSummary = await runProcessor()
+    const analyticsSummary = await runAnalyticsSync(200)
 
     return NextResponse.json({
-      ok:        true,
+      ok:        processorSummary.failed === 0 && analyticsSummary.errors.length === 0,
       timestamp: new Date().toISOString(),
       scheduler: {
         channels:       schedulerSummary.channels,
@@ -55,12 +43,11 @@ async function handle(req: NextRequest) {
         videosSkipped:   analyticsSummary.videosSkipped,
         channelsSynced:  analyticsSummary.channelsSynced,
         channelsSkipped: analyticsSummary.channelsSkipped,
-        errors:          analyticsSummary.errors,
+        errorCount:      analyticsSummary.errors.length,
       },
     })
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    return NextResponse.json({ ok: false, error: message }, { status: 500 })
+  } catch {
+    return NextResponse.json({ ok: false, error: "YouTube cron failed. Check queue state before retrying." }, { status: 500 })
   }
 }
 

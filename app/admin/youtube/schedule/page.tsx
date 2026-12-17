@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { isUploadDeployment } from "@/lib/youtube/deployment"
 import { requireAdmin } from "@/lib/auth"
 import { getAllChannelScheduleStates } from "@/lib/youtube/scheduler"
 import { getProducers } from "@/lib/db/producers"
@@ -41,10 +42,6 @@ export default async function ScheduleAdminPage() {
   const totalScheduledToday = states.reduce((s, c) => s + c.scheduledToday, 0)
   const totalPending      = states.reduce((s, c) => s + c.pendingUnscheduled, 0)
   const activeChannels    = states.filter((c) => c.channelStatus === "active" && c.oauthConnected)
-
-  const cronUrl = process.env.NEXT_PUBLIC_SITE_URL
-    ? `${process.env.NEXT_PUBLIC_SITE_URL}/api/youtube/cron`
-    : "/api/youtube/cron"
 
   return (
     <div className="px-6 py-8 max-w-4xl space-y-10">
@@ -181,54 +178,19 @@ export default async function ScheduleAdminPage() {
         </section>
       )}
 
-      {/* Cron Setup */}
       <section>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-white/25 mb-4">Automatic Cron Setup</p>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0d1016] p-5 space-y-5">
-          <p className="text-[11px] text-white/40 leading-relaxed">
-            Point any cron service at the endpoint below. It auto-schedules all channels and immediately runs the upload processor.
-            Set <code className="font-mono text-white/60 bg-white/[0.06] px-1 py-0.5 rounded text-[10px]">CRON_SECRET</code> in your environment to authenticate requests.
+        <h2 className="mb-3 text-sm font-semibold text-white">Automatic private uploads</h2>
+        <div className="rounded-2xl border border-white/10 bg-[#0d1016] p-5 space-y-3 text-sm text-white/80">
+          <p>{isUploadDeployment()
+            ? "This deployment matches the configured processor project. Check execution logs to verify activity."
+            : "Cron and manual upload processing are disabled on this deployment."}</p>
+          <p>
+            The repository schedules <code>/api/youtube/cron</code> every five minutes.
+            Configure <code className="break-all">YOUTUBE_PROCESSOR_PROJECT_ID</code> on one approved production project only.
+            The cron endpoint requires <code>CRON_SECRET</code> in the Authorization bearer header.
+            Keep credentials out of URLs.
           </p>
-
-          <div className="space-y-3">
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.15em] text-white/25 mb-1.5">Endpoint</p>
-              <code className="block text-[11px] font-mono text-sky-400/70 bg-sky-500/5 border border-sky-500/15 rounded-lg px-3 py-2 break-all">
-                GET {cronUrl}
-              </code>
-            </div>
-
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.15em] text-white/25 mb-1.5">Authorization header</p>
-              <code className="block text-[11px] font-mono text-white/40 bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2">
-                Authorization: Bearer $&#123;CRON_SECRET&#125;
-              </code>
-            </div>
-          </div>
-
-          <div className="border-t border-white/[0.05] pt-5 space-y-3">
-            <p className="text-[9px] uppercase tracking-[0.15em] text-white/25">Suggested schedules</p>
-
-            <div className="space-y-2">
-              {[
-                { label: "3×/day (8-hour intervals)", cron: "0 0,8,16 * * *" },
-                { label: "2×/day (morning + evening)", cron: "0 9,18 * * *" },
-                { label: "4×/day (6-hour intervals)", cron: "0 0,6,12,18 * * *" },
-              ].map(({ label, cron }) => (
-                <div key={cron} className="flex items-center justify-between gap-4 py-1">
-                  <span className="text-[11px] text-white/35">{label}</span>
-                  <code className="text-[10px] font-mono text-white/50 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded flex-none">{cron}</code>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-white/[0.04] pt-3 space-y-1.5 text-[10px] text-white/25 leading-relaxed">
-              <p><span className="font-semibold text-white/40">Vercel Cron</span> — add to <code className="font-mono text-white/40">vercel.json</code>:{" "}
-                <code className="font-mono text-white/35">{'"crons": [&#123;"path": "/api/youtube/cron", "schedule": "0 0,8,16 * * *"&#125;]'}</code>
-              </p>
-              <p><span className="font-semibold text-white/40">GitHub Actions</span> — use <code className="font-mono text-white/40">schedule: cron: …</code> and <code className="font-mono text-white/40">curl -H &quot;Authorization: Bearer $CRON_SECRET&quot; {cronUrl}</code></p>
-            </div>
-          </div>
+          <p>Scheduling an upload leaves the video private. Check YouTube Studio before retrying an interrupted upload.</p>
         </div>
       </section>
     </div>
