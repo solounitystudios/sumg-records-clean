@@ -17,10 +17,13 @@ async function addLog(
   message:   string,
   details?:  unknown,
 ) {
-  await supabase.from("yt_engine_logs").insert({
+  const { error } = await supabase.from("yt_engine_logs").insert({
     job_id: jobId, channel_id: channelId, level, message,
     details: details ?? null,
   })
+  if (error && jobId === null && level === "info") {
+    throw new Error("Processor receipt unavailable. Inspect queue before retrying.")
+  }
 }
 
 // ─── Recovery: unstick jobs frozen at "processing" ────────────────────────────
@@ -38,7 +41,7 @@ async function recoverStuckJobs(): Promise<number> {
     .eq("status", "processing")
     .lt("updated_at", cutoff)
 
-  if (stuckErr) console.error("[processor] stuck jobs query:", stuckErr.message, stuckErr.details)
+  if (stuckErr) throw new Error("Interrupted job check unavailable")
   if (!stuck?.length) return 0
 
   let recovered = 0
@@ -83,6 +86,7 @@ async function fetchReadyJobs(): Promise<RawJob[]> {
     .eq("status", "scheduled")
     .lte("scheduled_at", now)
     .eq("yt_channels.status", "active")
+    .is("yt_video_id", null)
     .not("asset_id", "is", null)
     .not("yt_channel_id", "is", null)
     .lt("retry_count", MAX_RETRIES)
@@ -103,14 +107,17 @@ async function runJobReal(job: RawJob): Promise<ProcessResult> {
   let claimedByThisRun = false
   try {
     if (!job.yt_channels || job.yt_channels.status !== "active") return { jobId, title, status: "skipped", error: "Channel inactive", simulated: false }
+    if (!job.asset_id || !chanId) return { jobId, title, status: "skipped", error: "Missing upload binding", simulated: false }
     // Atomically claim the scheduled job before any external upload.
     const { data: claimed, error: claimError } = await supabase.from("yt_upload_jobs").update({
       status: "processing", updated_at: new Date().toISOString(),
-    }).eq("id", jobId).eq("status", "scheduled").lte("scheduled_at", new Date().toISOString()).select("id").maybeSingle()
+    })
+      .eq("id", jobId).eq("status", "scheduled")
+      .eq("asset_id", job.asset_id).eq("yt_channel_id", chanId)
+      .is("yt_video_id", null).lte("scheduled_at", new Date().toISOString()).select("id").maybeSingle()
     if (claimError) return { jobId, title, status: "skipped", error: "Could not claim upload", simulated: false }
     if (!claimed) return { jobId, title, status: "skipped", error: "Job already claimed or changed", simulated: false }
     claimedByThisRun = true
-    if (!job.asset_id)    throw new Error("No asset linked to this job")
     if (!job.title)       throw new Error("Job has no title")
 
     const asset = await getAssetById(job.asset_id)
@@ -222,13 +229,22 @@ async function runJobSimulated(job: RawJob): Promise<ProcessResult> {
 
 // ─── Public entry point ───────────────────────────────────────────────────────
 
-export async function runProcessor(): Promise<ProcessSummary> {
+export async function runProcessor(trigger: "cron" | "admin" = "admin"): Promise<ProcessSummary> {
   if (!isUploadDeployment()) throw new Error("YouTube processing disabled for this deployment")
   const safeMode = !isOAuthConfigured()
+  // Stable per-run attribution, even when multiple deployments share the queue.
+  // Explicit fields only. Never persist incoming headers, URLs or environment maps.
+  const receipt = {
+    run: crypto.randomUUID(),
+    project: process.env.VERCEL_PROJECT_ID,
+    trigger,
+    simulated: safeMode,
+  }
 
   await addLog(null, null, "info", safeMode
     ? "[SAFE MODE] Processor triggered — OAuth not configured, simulating all jobs"
     : "Processor triggered",
+    receipt,
   )
 
   const recoveredCount = await recoverStuckJobs()
@@ -250,6 +266,7 @@ export async function runProcessor(): Promise<ProcessSummary> {
 
   await addLog(null, null, "info",
     `Run complete — ${jobs.length} processed: ${uploaded} uploaded, ${failed} failed, ${skipped} skipped`,
+    { ...receipt, processed: jobs.length, uploaded, failed, skipped },
   )
 
   return { processed: jobs.length, uploaded, failed, skipped, results, safeMode }

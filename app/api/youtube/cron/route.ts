@@ -20,7 +20,7 @@ async function handle(req: NextRequest) {
 
   try {
     const schedulerSummary = await autoScheduleAllActiveChannels()
-    const processorSummary = await runProcessor()
+    const processorSummary = await runProcessor("cron")
     const analyticsSummary = await runAnalyticsSync(200)
 
     return NextResponse.json({

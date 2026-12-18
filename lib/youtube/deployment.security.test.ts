@@ -18,7 +18,7 @@ function load(path: string, env: Env, mocks: Record<string, unknown>) {
   }).outputText
   const exports = {}
   runInNewContext(script, {
-    exports, process: { env },
+    exports, crypto: globalThis.crypto, process: { env },
     require(name: string) {
       if (name === "server-only") return {}
       assert.ok(Object.prototype.hasOwnProperty.call(mocks, name), name)
@@ -89,5 +89,49 @@ test("only scheduled, due uploads on active channels are eligible and interrupte
   assert.match(processor, /\.eq\("status", "scheduled"\)\s*\.lte\("scheduled_at", now\)\s*\.eq\("yt_channels.status", "active"\)/)
   assert.match(processor, /const newStatus = "failed"/)
   assert.match(processor, /if \(!claimed\) return/)
+  assert.ok(processor.includes('.eq("asset_id", job.asset_id).eq("yt_channel_id", chanId)'))
+  assert.ok(processor.includes('.is("yt_video_id", null).lte("scheduled_at"'))
   assert.match(processor, /if \(markUploadedErr \|\| !savedUpload\)/)
+})
+
+test("empty scheduler and admin runs can be correlated without leaking configuration", async () => {
+  const { env, deployment } = fixture()
+  let failAt = -1
+  const logs: Array<{ details: Record<string, unknown> }> = []
+  const query = {
+    select() { return this }, eq() { return this }, is() { return this },
+    not() { return this }, lt() { return this }, lte() { return this }, order() { return this },
+    limit() { return { data: [] } }, data: [],
+  }
+  const supabase = {
+    from(table: string) {
+      if (table === "yt_engine_logs") return { insert(row: typeof logs[number]) { logs.push(row); return { error: logs.length === failAt ? {message:"private"} : null } } }
+      assert.equal(table, "yt_upload_jobs")
+      return query
+    },
+  }
+  const processor = load("lib/youtube/processor.ts", env, {
+    "./deployment": deployment, "./oauth": { isOAuthConfigured: () => true },
+    "./uploader": {}, "@/lib/db/assets": {}, "@/lib/db/supabase": { supabase },
+  }) as { runProcessor(trigger?: "cron"): Promise<unknown> }
+  await processor.runProcessor("cron")
+  await processor.runProcessor()
+  assert.equal(logs.length, 4)
+  for (const i of [0, 2]) {
+    const start = logs[i].details
+    const finish = logs[i+1].details
+    assert.deepEqual(Object.keys(start).sort(), ["project", "run", "simulated", "trigger"])
+    assert.equal(start.project, "prj_selected")
+    assert.equal(start.trigger, i ? "admin" : "cron")
+    assert.equal(start.simulated, false)
+    assert.equal(start.run, finish.run)
+    assert.equal(finish.processed, 0)
+  }
+  assert.notEqual(logs[0].details.run, logs[2].details.run)
+  failAt = 5
+  await assert.rejects(processor.runProcessor(), /Processor receipt unavailable/)
+  assert.equal(logs.length, 5)
+  failAt = 7
+  await assert.rejects(processor.runProcessor(), /Processor receipt unavailable/)
+  assert.equal(logs.length, 7)
 })
