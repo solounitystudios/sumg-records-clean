@@ -18,23 +18,8 @@ export async function triggerProcessing(): Promise<ProcessSummary> {
   return summary
 }
 
-export async function retryFailedJob(formData: FormData) {
-  await requireAdmin()
-  const id = formData.get("id")?.toString() ?? ""
-  if (!id) throw new Error("Job ID required")
-
-  // Manual retry resets the counter so the job can go through MAX_RETRIES again.
-  await supabase
-    .from("yt_upload_jobs")
-    .update({ status: "pending", error_message: null, retry_count: 0, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("status", "failed")
-
-  revalidatePath("/admin/youtube/engine")
-  revalidatePath("/admin/youtube/queue")
-  revalidatePath("/admin/youtube/jobs")
-}
-
+// An interrupted or unconfirmed upload can already exist at the provider.
+// Do not expose a failed-to-pending mutation. Reconcile in Studio first.
 export async function initiateOAuth(formData: FormData) {
   const user = await requireAdmin()
   if (!isOAuthConfigured()) {

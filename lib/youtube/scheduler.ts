@@ -57,7 +57,7 @@ export async function getScheduleStateForChannel(channelDbId: string): Promise<C
     .eq("id", channelDbId)
     .single()
 
-  if (error) console.error("[scheduler] yt_channels query:", error.message, error.details)
+  if (error) throw new Error("Scheduler failed during yt_channels query")
   if (error || !ch) return null
 
   const todayStart = utcStartOfDay()
@@ -76,7 +76,7 @@ export async function getScheduleStateForChannel(channelDbId: string): Promise<C
       .from("yt_upload_jobs")
       .select("id", { count: "exact", head: true })
       .eq("yt_channel_id", channelDbId)
-      .eq("status", "scheduled")
+      .in("status", ["scheduled", "processing"])
       .gte("scheduled_at", todayStart)
       .lte("scheduled_at", todayEnd),
 
@@ -97,6 +97,8 @@ export async function getScheduleStateForChannel(channelDbId: string): Promise<C
       .order("scheduled_at", { ascending: true })
       .limit(1),
   ])
+
+  if (uploadedRes.error || scheduledRes.error || pendingRes.error || nextRes.error) throw new Error("Could not verify remaining upload slots")
 
   const uploadsToday   = uploadedRes.count  ?? 0
   const scheduledToday = scheduledRes.count ?? 0
@@ -124,7 +126,7 @@ export async function getAllChannelScheduleStates(): Promise<ChannelScheduleStat
     .select("id")
     .order("created_at", { ascending: true })
 
-  if (error) console.error("[scheduler] channels list:", error.message, error.details)
+  if (error) throw new Error("Scheduler failed during channels list")
   if (error || !channels) return []
 
   const states = await Promise.all(
@@ -146,7 +148,8 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
   if (state.slotsRemaining <= 0)         return { channelDbId, handle, scheduled: 0, skippedReason: `At daily limit (${state.cadence}/day)` }
   if (state.pendingUnscheduled === 0)    return { channelDbId, handle, scheduled: 0, skippedReason: "No pending jobs to schedule" }
 
-  const toSchedule = Math.min(state.slotsRemaining, state.pendingUnscheduled)
+  const toSchedule = Math.min(state.slotsRemaining, state.pendingUnscheduled, Math.floor((Date.parse(utcEndOfDay())-Date.now())/60_000))
+  if (toSchedule <= 0) return {channelDbId,handle,scheduled:0,skippedReason:"No remaining safe slots today"}
 
   const { data: jobs, error } = await supabase
     .from("yt_upload_jobs")
@@ -158,7 +161,7 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
     .order("created_at", { ascending: true })
     .limit(toSchedule)
 
-  if (error) console.error("[scheduler] jobs query:", error.message, error.details)
+  if (error) throw new Error("Scheduler failed during jobs query")
   if (error || !jobs?.length) return { channelDbId, handle, scheduled: 0, skippedReason: "No eligible jobs found" }
 
   // Spread uploads evenly across remaining time today. Guaranteed at least 60s gap.
@@ -171,14 +174,14 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
     const slotMs      = now + (i + 1) * interval * 1000
     const scheduledAt = new Date(slotMs).toISOString()
 
-    const { error: updateErr } = await supabase
+    const { data: scheduledRow, error: updateErr } = await supabase
       .from("yt_upload_jobs")
       .update({ status: "scheduled", scheduled_at: scheduledAt, updated_at: new Date().toISOString() })
       .eq("id", (jobs as Array<{ id: string }>)[i].id)
-      .eq("status", "pending")  // optimistic lock — skip if already claimed
+      .eq("status", "pending").is("scheduled_at", null).select("id").maybeSingle() // optimistic claim
 
-    if (updateErr) console.error("[scheduler] job update:", updateErr.message, updateErr.details)
-    if (!updateErr) scheduledCount++
+    if (updateErr) throw new Error("Scheduler failed during job update")
+    if (!updateErr && scheduledRow) scheduledCount++
   }
 
   // Track when we last auto-scheduled this channel
@@ -197,7 +200,7 @@ export async function autoScheduleAllActiveChannels(): Promise<SchedulerSummary>
     .eq("status", "active")
     .not("oauth_refresh_token", "is", null)
 
-  if (error) console.error("[scheduler] active channels:", error.message, error.details)
+  if (error) throw new Error("Scheduler failed during active channels")
   if (error || !channels) return { channels: 0, totalScheduled: 0, results: [] }
 
   const results       = await Promise.all((channels as Array<{ id: string }>).map((ch) => autoScheduleChannel(ch.id)))

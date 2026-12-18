@@ -970,16 +970,20 @@ export async function bulkRender(inboxIds: string[]): Promise<{ processed: numbe
     if (!item) { errors.push(`${id}: not found`); continue }
     if (!item.ytJobId) { errors.push(`${id}: no YT job — run Approve first`); continue }
 
-    // Reset the yt_upload_job to needs_render so the worker picks it up.
-    // Only touch jobs that are in a restartable state (failed or already needs_render).
-    const { error } = await supabase
+    // Never turn a failed upload into another render. Check eligibility atomically.
+    const { data: queued, error } = await supabase
       .from("yt_upload_jobs")
       .update({ status: "needs_render", error_message: null, updated_at: new Date().toISOString() })
       .eq("id", item.ytJobId)
-      .in("status", ["failed", "needs_render"])
+      .or("status.eq.needs_render,and(status.eq.failed,error_message.ilike.Render failed:*)")
+      .is("yt_video_id", null)
+      .is("yt_video_url", null)
+      .is("uploaded_at", null)
+      .select("id")
+      .maybeSingle()
 
-    if (error) {
-      errors.push(`${id}: ${error.message}`)
+    if (error || !queued) {
+      errors.push(`${id}: render not confirmed. Check the queue and YouTube Studio.`)
       continue
     }
 

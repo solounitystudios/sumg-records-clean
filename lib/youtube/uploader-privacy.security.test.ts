@@ -64,6 +64,6 @@ test("all automatic processing through cron uses the explicit private uploader c
   const processor = readFileSync("lib/youtube/processor.ts", "utf8")
   const cron = readFileSync("app/api/youtube/cron/route.ts", "utf8")
   assert.match(processor, /uploadToYouTube\(token, asset\.url, mime, \{[\s\S]*?privacy:\s*"private"/)
-  assert.match(cron, /runProcessor\(\)/)
+  assert.match(cron, /runProcessor\("cron"\)/)
   assert.doesNotMatch(cron, /publishAt|privacyStatus/)
 })

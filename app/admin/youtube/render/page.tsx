@@ -29,6 +29,9 @@ async function getRecentlyFailedRenderJobs() {
     .eq("status", "failed")
     .not("error_message", "is", null)
     .ilike("error_message", "Render failed:%")
+    .is("yt_video_id", null)
+    .is("yt_video_url", null)
+    .is("uploaded_at", null)
     .order("updated_at", { ascending: false })
     .limit(10)
   return (data ?? []) as Array<{

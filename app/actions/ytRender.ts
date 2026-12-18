@@ -42,17 +42,32 @@ export async function requeueRenderJob(formData: FormData) {
   const jobId = formData.get("job_id")?.toString() ?? ""
   if (!jobId) throw new Error("job_id is required")
 
-  await supabase
+  await requeue([jobId])
+  revalidateRenderPaths()
+}
+
+async function requeue(ids: string[]) {
+  // Filter in the UPDATE itself so a stale admin page cannot requeue an upload.
+  const { data, error } = await supabase
     .from("yt_upload_jobs")
     .update({
       status:        "needs_render",
       error_message: null,
       updated_at:    new Date().toISOString(),
     })
-    .eq("id", jobId)
+    .in("id", ids)
     .eq("status", "failed")
+    .ilike("error_message", "Render failed:%")
+    .is("yt_video_id", null)
+    .is("yt_video_url", null)
+    .is("uploaded_at", null)
+    .select("id")
 
-  revalidateRenderPaths()
+  if (error) throw new Error("Render queue update failed. Refresh before retrying.")
+  if (data?.length !== new Set(ids).size) {
+    revalidateRenderPaths()
+    throw new Error("Some jobs were skipped. Refresh and review the queue before retrying.")
+  }
 }
 
 // Requeue multiple failed render jobs at once.
@@ -62,15 +77,6 @@ export async function requeueAllFailedRenderJobs(formData: FormData) {
   const jobIds = formData.getAll("job_id").map((v) => v.toString()).filter(Boolean)
   if (jobIds.length === 0) return
 
-  await supabase
-    .from("yt_upload_jobs")
-    .update({
-      status:        "needs_render",
-      error_message: null,
-      updated_at:    new Date().toISOString(),
-    })
-    .in("id", jobIds)
-    .eq("status", "failed")
-
+  await requeue(jobIds)
   revalidateRenderPaths()
 }

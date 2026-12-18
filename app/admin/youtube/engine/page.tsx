@@ -10,7 +10,7 @@ import {
 } from "@/lib/db/youtube"
 import { isOAuthConfigured, getMissingOAuthConfig } from "@/lib/youtube/oauth"
 import { ProcessNowPanel } from "@/components/admin/ProcessNowPanel"
-import { initiateOAuth, disconnectOAuth, retryFailedJob } from "@/app/actions/ytEngine"
+import { initiateOAuth, disconnectOAuth } from "@/app/actions/ytEngine"
 
 export const metadata = { title: "Upload Engine — SUMG Admin" }
 
@@ -240,13 +240,10 @@ export default async function EngineAdminPage({ searchParams }: Props) {
                     {new Date(job.updatedAt).toLocaleString()}
                   </p>
                 </div>
-                <form action={retryFailedJob}>
-                  <input type="hidden" name="id" value={job.id} />
-                  <button type="submit"
-                    className="text-[10px] border border-yellow-500/20 text-yellow-400/50 hover:border-yellow-500/40 hover:text-yellow-400/80 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">
-                    Retry →
-                  </button>
-                </form>
+                <p className="max-w-44 text-xs text-yellow-200">
+                  Check YouTube Studio before retrying. Only confirmed render errors can be
+                  requeued in the <Link className="underline" href="/admin/youtube/render">render queue</Link>.
+                </p>
               </div>
             ))}
           </div>
