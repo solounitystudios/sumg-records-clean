@@ -6,10 +6,11 @@ import ts from "typescript"
 
 // Execute actual server actions against an inert query recorder. No database,
 // OAuth or provider traffic. A stale eligibility check in a SELECT is not enough.
-function fixture(name: string, admin = true) {
+function fixture(name: string, admin = true, rows: string[] = []) {
   const calls: unknown[][] = []
   const query: Record<string, unknown> = Object.fromEntries(["update", "eq", "is", "in", "ilike", "or", "select"].map(method =>
     [method, (...args: unknown[]) => { calls.push([method, ...args]); return query }]))
+  query.data = rows.map(id => ({id}))
   query.maybeSingle = () => ({ data: null, error: null })
   const mocks: Record<string, unknown> = {
     "next/cache": { revalidatePath() {} },
@@ -44,7 +45,11 @@ for (const action of ["requeueRenderJob", "requeueAllFailedRenderJobs", "bulkRen
     assert.equal(denied.calls.length, 0)
 
     const { actions, calls } = fixture(name)
-    const result = await actions[action](input)
+    const result = inbox ? await actions[action](input) : await assert.rejects(actions[action](input), /jobs were skipped/)
+    if (!inbox) {
+      assert.deepEqual(calls.at(-1), ["select", "id"])
+      await fixture(name, true, ["job"]).actions[action](input)
+    }
     assert.equal(calls[0][0], "update")
     assert.equal((calls[0][1] as { status: string }).status, "needs_render")
     assert.deepEqual(calls.filter(c => c[0] === "is"), [

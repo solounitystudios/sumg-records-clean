@@ -48,7 +48,7 @@ export async function requeueRenderJob(formData: FormData) {
 
 async function requeue(ids: string[]) {
   // Filter in the UPDATE itself so a stale admin page cannot requeue an upload.
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("yt_upload_jobs")
     .update({
       status:        "needs_render",
@@ -61,8 +61,13 @@ async function requeue(ids: string[]) {
     .is("yt_video_id", null)
     .is("yt_video_url", null)
     .is("uploaded_at", null)
+    .select("id")
 
   if (error) throw new Error("Render queue update failed. Refresh before retrying.")
+  if (data?.length !== new Set(ids).size) {
+    revalidateRenderPaths()
+    throw new Error("Some jobs were skipped. Refresh and review the queue before retrying.")
+  }
 }
 
 // Requeue multiple failed render jobs at once.
