@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import "server-only"
 import { existsSync } from "fs"
 import { mkdir, rm, writeFile, readFile } from "fs/promises"
@@ -154,6 +155,7 @@ export interface RenderResult {
 const BUCKET = "sumg-assets"
 
 export async function renderJobToMp4(opts: RenderOptions): Promise<RenderResult> {
+  rejectLegacyYouTubeOperations()
   const ffmpegPath = detectFfmpegPath()
   if (!ffmpegPath) {
     throw new Error(

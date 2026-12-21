@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireAdmin } from "@/lib/auth"
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "@/lib/db/supabase"
 import { buildAuthUrl, isOAuthConfigured } from "@/lib/youtube/oauth"
 import { createOAuthState } from "@/lib/youtube/oauth-state-store"
@@ -11,6 +12,7 @@ import type { ProcessSummary } from "@/lib/youtube/types"
 
 export async function triggerProcessing(): Promise<ProcessSummary> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const summary = await runProcessor()
   revalidatePath("/admin/youtube/engine")
   revalidatePath("/admin/youtube/queue")
@@ -20,6 +22,7 @@ export async function triggerProcessing(): Promise<ProcessSummary> {
 
 export async function retryFailedJob(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const id = formData.get("id")?.toString() ?? ""
   if (!id) throw new Error("Job ID required")
 
@@ -37,6 +40,7 @@ export async function retryFailedJob(formData: FormData) {
 
 export async function initiateOAuth(formData: FormData) {
   const user = await requireAdmin()
+  rejectLegacyYouTubeOperations()
   if (!isOAuthConfigured()) {
     throw new Error("YouTube OAuth is not configured — add YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, and YOUTUBE_REDIRECT_URI to your environment")
   }
@@ -60,6 +64,7 @@ export async function initiateOAuth(formData: FormData) {
 
 export async function disconnectOAuth(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const channelId = formData.get("channel_id")?.toString() ?? ""
   if (!channelId) throw new Error("channel_id required")
 

@@ -41,7 +41,7 @@ const NAV: NavSection[] = [
   },
   {
     key: "content",
-    label: "CONTENT ENGINE",
+    label: "PRODUCER OPERATIONS",
     icon: (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.2" />
@@ -49,10 +49,7 @@ const NAV: NavSection[] = [
       </svg>
     ),
     items: [
-      { label: "Audio Inbox", href: "/admin/youtube/inbox" },
-      { label: "Thumbnail Studio", href: "/admin/youtube/thumbnail-studio" },
-      { label: "Upload Queue", href: "/admin/youtube/queue" },
-      { label: "Publishing Calendar", href: "/admin/youtube/schedule" },
+      { label: "Producer Lab", href: "/admin/producer-lab" },
     ],
   },
   {

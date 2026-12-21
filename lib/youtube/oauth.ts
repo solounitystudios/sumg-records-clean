@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import "server-only"
 import { supabase } from "@/lib/db/supabase"
 
@@ -47,6 +48,7 @@ interface TokenResponse {
 }
 
 export async function exchangeCode(code: string): Promise<TokenResponse> {
+  rejectLegacyYouTubeOperations()
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method:  "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -85,6 +87,7 @@ async function refreshToken(refreshTok: string): Promise<{ access_token: string;
 
 /** Returns a valid access token for the channel, refreshing if expired or within 60s of expiry. */
 export async function getValidToken(channelDbId: string): Promise<string> {
+  rejectLegacyYouTubeOperations()
   const { data, error } = await supabase
     .from("yt_channels")
     .select("oauth_access_token, oauth_refresh_token, oauth_token_expiry")

@@ -1,3 +1,4 @@
+import { legacyYouTubeRetired } from "@/lib/youtube/retired"
 import { type NextRequest, NextResponse } from "next/server"
 import { autoScheduleAllActiveChannels } from "@/lib/youtube/scheduler"
 import { runProcessor } from "@/lib/youtube/processor"
@@ -15,6 +16,7 @@ function isAuthorized(req: NextRequest): boolean {
 }
 
 async function handle(req: NextRequest) {
+  if (legacyYouTubeRetired()) return NextResponse.json({ error: "Legacy YouTube endpoint retired; use SUMG Producer Lab." }, { status: 410 })
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }

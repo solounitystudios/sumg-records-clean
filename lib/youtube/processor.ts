@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import "server-only"
 import { supabase } from "@/lib/db/supabase"
 import { getAssetById } from "@/lib/db/assets"
@@ -222,6 +223,7 @@ async function runJobSimulated(job: RawJob): Promise<ProcessResult> {
 // ─── Public entry point ───────────────────────────────────────────────────────
 
 export async function runProcessor(): Promise<ProcessSummary> {
+  rejectLegacyYouTubeOperations()
   const safeMode = !isOAuthConfigured()
 
   await addLog(null, null, "info", safeMode

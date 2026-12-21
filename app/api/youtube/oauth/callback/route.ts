@@ -1,3 +1,4 @@
+import { legacyYouTubeRetired } from "@/lib/youtube/retired"
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthUser, isExecutiveRole } from "@/lib/auth"
 import { supabase } from "@/lib/db/supabase"
@@ -27,6 +28,7 @@ import { consumeOAuthState } from "@/lib/youtube/oauth-state-store"
 const ENGINE_PATH = "/admin/youtube/engine"
 
 export async function GET(req: NextRequest) {
+  if (legacyYouTubeRetired()) return NextResponse.json({ error: "Legacy YouTube endpoint retired; use SUMG Producer Lab." }, { status: 410 })
   const { searchParams } = req.nextUrl
   const engineUrl = new URL(ENGINE_PATH, req.url)
 

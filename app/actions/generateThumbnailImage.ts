@@ -1,6 +1,7 @@
 "use server"
 
 import { requireAdmin } from "@/lib/auth"
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "@/lib/db/supabase"
 import { generateWithOpenAI, isImageGenerationConfigured } from "@/lib/image-generation"
 import type { DalleSize } from "@/lib/image-generation/types"
@@ -36,6 +37,7 @@ export async function generateThumbnailImages({
   outputMetaJson?: string
 }): Promise<ThumbnailGenerationResult | { error: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   if (!isImageGenerationConfigured()) {
     return {

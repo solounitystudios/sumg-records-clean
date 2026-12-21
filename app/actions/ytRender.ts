@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "@/lib/db/supabase"
 
 function revalidateRenderPaths() {
@@ -15,6 +16,7 @@ function revalidateRenderPaths() {
 // Does not trigger rendering — the external worker polls independently.
 export async function setJobThumbnail(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const jobId            = formData.get("job_id")?.toString() ?? ""
   const thumbnailAssetId = formData.get("thumbnail_asset_id")?.toString() || null
@@ -38,6 +40,7 @@ export async function setJobThumbnail(formData: FormData) {
 // Reset a failed render back to needs_render so the worker retries.
 export async function requeueRenderJob(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const jobId = formData.get("job_id")?.toString() ?? ""
   if (!jobId) throw new Error("job_id is required")
@@ -60,6 +63,7 @@ export async function requeueRenderJob(formData: FormData) {
 // Requeue multiple failed render jobs at once.
 export async function requeueAllFailedRenderJobs(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const jobIds = formData.getAll("job_id").map((v) => v.toString()).filter(Boolean)
   if (jobIds.length === 0) return

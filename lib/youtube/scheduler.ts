@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import "server-only"
 import { supabase } from "@/lib/db/supabase"
 
@@ -138,6 +139,7 @@ export async function getAllChannelScheduleStates(): Promise<ChannelScheduleStat
 // ─── Auto-scheduler ───────────────────────────────────────────────────────────
 
 export async function autoScheduleChannel(channelDbId: string): Promise<AutoScheduleResult> {
+  rejectLegacyYouTubeOperations()
   const state = await getScheduleStateForChannel(channelDbId)
   if (!state) return { channelDbId, handle: null, scheduled: 0, skippedReason: "Channel not found" }
 
@@ -194,6 +196,7 @@ export async function autoScheduleChannel(channelDbId: string): Promise<AutoSche
 }
 
 export async function autoScheduleAllActiveChannels(): Promise<SchedulerSummary> {
+  rejectLegacyYouTubeOperations()
   const { data: channels, error } = await supabase
     .from("yt_channels")
     .select("id, channel_handle")

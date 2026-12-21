@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "@/lib/db/supabase"
 import { getInboxItemById } from "@/lib/db/audioInbox"
 import { getDNABySlug } from "@/lib/db/dna"
@@ -193,6 +194,7 @@ function revalidateInbox() {
 
 export async function classifyAsset(inboxId: string): Promise<{ ok: boolean; slug?: string; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -235,6 +237,7 @@ export async function assignProducer(
   producerSlug: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -264,6 +267,7 @@ export async function assignProducer(
 
 export async function matchVariation(inboxId: string): Promise<{ ok: boolean; variationId?: string; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -361,6 +365,7 @@ export async function matchVariation(inboxId: string): Promise<{ ok: boolean; va
 
 export async function generateMetadata(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -471,6 +476,7 @@ export async function generateMetadata(inboxId: string): Promise<{ ok: boolean; 
 
 export async function generateThumbnailPrompt(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -550,6 +556,7 @@ export async function generateThumbnailPrompt(inboxId: string): Promise<{ ok: bo
 
 export async function createInboxDNAPack(inboxId: string): Promise<{ ok: boolean; packId?: string; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -667,6 +674,7 @@ async function routeToChannel(
 
 export async function createInboxYtJob(inboxId: string): Promise<{ ok: boolean; jobId?: string; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -735,6 +743,7 @@ export async function createInboxYtJob(inboxId: string): Promise<{ ok: boolean; 
 
 export async function approveInboxItem(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -776,6 +785,7 @@ export async function approveInboxItem(inboxId: string): Promise<{ ok: boolean; 
 
 export async function updateInboxMetadata(formData: FormData): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const id            = formData.get("id")?.toString() ?? ""
   const overrideTitle = formData.get("override_title")?.toString().trim() || null
@@ -819,6 +829,7 @@ export async function updateInboxMetadata(formData: FormData): Promise<{ ok: boo
 
 export async function resetInboxItem(inboxId: string): Promise<void> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   await supabase
     .from("audio_inbox")
     .update({
@@ -851,6 +862,7 @@ export async function resetInboxItem(inboxId: string): Promise<void> {
 
 export async function selectTitleVariant(inboxId: string, index: number): Promise<void> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const item = await getInboxItemById(inboxId)
   if (!item || index < 0 || index >= item.titleVariants.length) return
   await supabase
@@ -863,6 +875,7 @@ export async function selectTitleVariant(inboxId: string, index: number): Promis
 
 export async function selectThumbnailVariant(inboxId: string, index: number): Promise<void> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const item = await getInboxItemById(inboxId)
   if (!item || index < 0 || index >= item.thumbnailVariants.length) return
   await supabase
@@ -875,6 +888,7 @@ export async function selectThumbnailVariant(inboxId: string, index: number): Pr
 
 export async function setLockedTitle(inboxId: string, locked: boolean): Promise<void> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   await supabase
     .from("audio_inbox")
     .update({ locked_title: locked, updated_at: new Date().toISOString() })
@@ -885,6 +899,7 @@ export async function setLockedTitle(inboxId: string, locked: boolean): Promise<
 
 export async function setLockedMetadata(inboxId: string, locked: boolean): Promise<void> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   await supabase
     .from("audio_inbox")
     .update({ locked_metadata: locked, updated_at: new Date().toISOString() })
@@ -897,6 +912,7 @@ export async function setLockedMetadata(inboxId: string, locked: boolean): Promi
 
 export async function bulkAutoProcess(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const errors: string[] = []
   let processed = 0
@@ -915,6 +931,7 @@ export async function bulkAutoProcess(inboxIds: string[]): Promise<{ processed: 
 
 export async function bulkApprove(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const errors: string[] = []
   let processed = 0
@@ -933,6 +950,7 @@ export async function bulkApprove(inboxIds: string[]): Promise<{ processed: numb
 
 export async function bulkCreateJobs(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const errors: string[] = []
   let processed = 0
@@ -961,6 +979,7 @@ export async function bulkCreateJobs(inboxIds: string[]): Promise<{ processed: n
 
 export async function bulkRender(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const errors: string[] = []
   let processed = 0
@@ -1001,6 +1020,7 @@ export async function scoreAudioAsset(
   options: { revalidate?: boolean } = {},
 ): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const item = await getInboxItemById(inboxId)
   if (!item) return { ok: false, error: "Inbox item not found" }
@@ -1131,6 +1151,7 @@ export async function scoreAudioAsset(
 
 export async function bulkAutoApproveHighScore(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   if (inboxIds.length === 0) return { processed: 0, errors: [] }
 
@@ -1155,6 +1176,7 @@ export async function bulkAutoApproveHighScore(inboxIds: string[]): Promise<{ pr
 
 export async function archiveInboxItem(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const { error } = await supabase
     .from("audio_inbox")
     .update({ deleted_at: new Date().toISOString(), deleted_by: user.email ?? "admin", updated_at: new Date().toISOString() })
@@ -1167,6 +1189,7 @@ export async function archiveInboxItem(inboxId: string): Promise<{ ok: boolean; 
 
 export async function restoreInboxItem(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const { error } = await supabase
     .from("audio_inbox")
     .update({ deleted_at: null, deleted_by: null, updated_at: new Date().toISOString() })
@@ -1179,6 +1202,7 @@ export async function restoreInboxItem(inboxId: string): Promise<{ ok: boolean; 
 
 export async function hardDeleteInboxItem(inboxId: string): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const { error } = await supabase.from("audio_inbox").delete().eq("id", inboxId)
   if (error) return { ok: false, error: error.message }
   revalidateInbox()
@@ -1187,6 +1211,7 @@ export async function hardDeleteInboxItem(inboxId: string): Promise<{ ok: boolea
 
 export async function bulkArchiveInbox(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const errors: string[] = []
   let processed = 0
   for (const id of inboxIds) {
@@ -1200,6 +1225,7 @@ export async function bulkArchiveInbox(inboxIds: string[]): Promise<{ processed:
 
 export async function bulkDeleteInbox(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
   const errors: string[] = []
   let processed = 0
   for (const id of inboxIds) {
@@ -1215,6 +1241,7 @@ export async function bulkDeleteInbox(inboxIds: string[]): Promise<{ processed: 
 
 export async function bulkSchedule(inboxIds: string[]): Promise<{ processed: number; errors: string[] }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   if (inboxIds.length === 0) return { processed: 0, errors: [] }
 
