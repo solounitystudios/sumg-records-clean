@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import "server-only"
 import { supabase } from "@/lib/db/supabase"
 import { getValidToken } from "./oauth"
@@ -147,6 +148,7 @@ async function recomputeChannelAggregates(channelDbIds: string[]): Promise<void>
  *   3. Skip — neither available
  */
 export async function syncRecentUploads(maxJobs = 200): Promise<Pick<AnalyticsSyncSummary, "videosSynced" | "videosSkipped" | "errors">> {
+  rejectLegacyYouTubeOperations()
   const { data: jobs } = await supabase
     .from("yt_upload_jobs")
     .select("id, yt_video_id, yt_channel_id")
@@ -233,6 +235,7 @@ export async function syncRecentUploads(maxJobs = 200): Promise<Pick<AnalyticsSy
  * Auth strategy: OAuth per channel first, then API key batch for remainder.
  */
 export async function syncChannelStats(): Promise<Pick<AnalyticsSyncSummary, "channelsSynced" | "channelsSkipped" | "errors">> {
+  rejectLegacyYouTubeOperations()
   const { data: channels } = await supabase
     .from("yt_channels")
     .select("id, channel_id, oauth_refresh_token")
@@ -338,6 +341,7 @@ async function writeChannelStats(
 // ─── Combined entry point for cron ───────────────────────────────────────────
 
 export async function runAnalyticsSync(maxJobs = 200): Promise<AnalyticsSyncSummary> {
+  rejectLegacyYouTubeOperations()
   const [videos, channels] = await Promise.all([
     syncRecentUploads(maxJobs),
     syncChannelStats(),

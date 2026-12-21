@@ -189,23 +189,7 @@ export async function uploadAssetFile(formData: FormData): Promise<AssetUploadRe
 
   const assetId = (row as { id: string }).id
 
-  // Auto-create inbox entry for audio assets and kick off signal analysis.
-  // Scoring fetches the full audio file and runs metadata parsing — don't block
-  // the upload response on it. Fire-and-forget so the user gets their result
-  // immediately; scoring completes in the background or fails silently.
-  if (assetType === "audio") {
-    const { createInboxEntry } = await import("@/lib/db/audioInbox")
-    const entry = await createInboxEntry(assetId)
-    if (entry) {
-      import("@/app/actions/audioInbox").then(({ scoreAudioAsset }) => {
-        // revalidate: false — this action already calls revalidatePath below,
-        // and fire-and-forget tasks must not call revalidatePath outside the
-        // live request context (throws in production).
-        scoreAudioAsset(entry.id, { revalidate: false }).catch(console.error)
-      })
-    }
-    revalidatePath("/admin/youtube/inbox")
-  }
+  // Label catalog storage stays independent of Producer Lab job creation.
 
   return { id: assetId, url, type: assetType }
 }
@@ -273,35 +257,7 @@ export async function bulkSendToInbox(
 ): Promise<{ queued: number; errors: string[] }> {
   await requireAdmin()
   if (ids.length === 0) return { queued: 0, errors: [] }
-
-  const { data } = await supabase
-    .from("assets")
-    .select("id, type")
-    .in("id", ids)
-    .eq("type", "audio")
-
-  const audioIds = (data ?? []).map((r: { id: string }) => r.id)
-  if (audioIds.length === 0) return { queued: 0, errors: ["No audio assets in selection."] }
-
-  const { createInboxEntry } = await import("@/lib/db/audioInbox")
-  const errors: string[] = []
-  let queued = 0
-
-  for (const assetId of audioIds) {
-    const entry = await createInboxEntry(assetId)
-    if (entry) {
-      queued++
-      import("@/app/actions/audioInbox").then(({ scoreAudioAsset }) => {
-        scoreAudioAsset(entry.id, { revalidate: false }).catch(console.error)
-      })
-    } else {
-      errors.push(`Failed to queue asset ${assetId}`)
-    }
-  }
-
-  revalidatePath("/admin/youtube/inbox")
-  revalidatePath("/admin/assets")
-  return { queued, errors }
+  return { queued: 0, errors: ["Audio inbox migration in progress. Use SUMG Producer Lab after cutover."] }
 }
 
 export async function bulkTagAssets(

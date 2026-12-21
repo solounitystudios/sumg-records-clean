@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {source:"/admin/youtube/:path*",destination:"/admin/producer-lab",permanent:false},
       {source:"/artists/mar-rick",destination:"/artists/marrick",permanent:true},
       {source:"/artists/:persona(yosin|jayno)",destination:"/artists",permanent:false},
       {source:"/press",destination:"/contact?subject=Press%20Inquiry",permanent:false},

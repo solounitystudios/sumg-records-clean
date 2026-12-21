@@ -1,3 +1,4 @@
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "./supabase"
 
 export type InboxStatus =
@@ -228,6 +229,7 @@ export async function getInboxByAssetId(assetId: string): Promise<AudioInboxRow 
 }
 
 export async function createInboxEntry(assetId: string): Promise<AudioInboxRow | null> {
+  rejectLegacyYouTubeOperations()
   const { data, error } = await supabase
     .from("audio_inbox")
     .insert({

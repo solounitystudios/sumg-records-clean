@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireAdmin } from "@/lib/auth"
+import { rejectLegacyYouTubeOperations } from "@/lib/youtube/retired"
 import { supabase } from "@/lib/db/supabase"
 
 function parseTags(raw: string): string[] {
@@ -11,6 +12,7 @@ function parseTags(raw: string): string[] {
 
 export async function createYtChannel(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const producerSlug = formData.get("producer_slug")?.toString().trim() ?? ""
   const channelId    = formData.get("channel_id")?.toString().trim() ?? ""
@@ -45,6 +47,7 @@ export async function createYtChannel(formData: FormData) {
 
 export async function updateYtChannel(id: string, formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const { error } = await supabase
     .from("yt_channels")
@@ -68,6 +71,7 @@ export async function updateYtChannel(id: string, formData: FormData) {
 
 export async function updateChannelRouting(formData: FormData): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const id = formData.get("id")?.toString() ?? ""
   if (!id) return { ok: false, error: "id required" }
@@ -94,6 +98,7 @@ export async function updateChannelRouting(formData: FormData): Promise<{ ok: bo
 
 export async function createYtJob(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const producerSlug = formData.get("producer_slug")?.toString().trim() ?? ""
   const assetId      = formData.get("asset_id")?.toString().trim() ?? ""
@@ -136,6 +141,7 @@ export async function createYtJob(formData: FormData) {
 
 export async function createYtJobFromPack(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const packId       = formData.get("pack_id")?.toString() ?? ""
   const producerSlug = formData.get("producer_slug")?.toString().trim() ?? ""
@@ -187,6 +193,7 @@ export async function createYtJobFromPack(formData: FormData) {
 
 export async function assignAssetToJob(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const jobId        = formData.get("job_id")?.toString() ?? ""
   const assetId      = formData.get("asset_id")?.toString().trim() || null
@@ -230,6 +237,7 @@ export async function assignAssetToJob(formData: FormData) {
 
 export async function cancelYtJob(formData: FormData) {
   await requireAdmin()
+  rejectLegacyYouTubeOperations()
 
   const id = formData.get("id")?.toString() ?? ""
   const { error } = await supabase
